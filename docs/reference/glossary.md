@@ -85,6 +85,61 @@ family; per-noun evidence and compatibility status are in the
 | `CausalSuffixBundle` | The transport/import question; not a materialized state snapshot. |
 | `ImportOutcome` | A distributed suffix-admission result wrapping novelty posture. |
 
+## WARPSpace composition
+
+How a WARPSpace names, selects and pins the pieces it is built from. This
+section reuses the shared entries above; it adds only the composition roles.
+Language, artifact-format and execution semantics stay with the components that
+own them. Ambyte owns the language and its artifacts, and each runtime owns its
+execution semantics.
+
+### The WARPSpace and its pins
+
+| Term | Correct use | Avoid |
+| --- | --- | --- |
+| `WARPSpace` | A declared composition of components, each pinned to an exact revision, that is verified as a whole. | workspace, meta-repo, monorepo |
+| `Manifest` | The authored declaration of what a WARPSpace selects (`warpspace.toml`). | config, spec |
+| `Lock` | The resolved record of exactly what a manifest selected: revisions for sources and content digests for built things (`warpspace.lock.json`). | lockfile snapshot, pins file |
+| `Constellation` | The set of component revisions that one lock selects. A constellation is *proven* when the WARPSpace's verification passes on it. | stack, release set |
+| `Environment` | The host or devcontainer in which a WARPSpace and its tools run. | runtime (see below) |
+
+### What a WARPSpace selects
+
+| Term | Correct use | Avoid |
+| --- | --- | --- |
+| `Runtime` | A concrete implementation of [`ContinuumRuntime`](#core-temporal-vocabulary) that a WARPSpace selects and pins. The application's requirements decide which implementations are compatible; Jim selects Echo. | engine (as a domain term), environment |
+| `Toolchain` | The compiler and build tools that turn application source into operation packages; for Ambyte, the Ambyte compiler. | SDK, compiler (when the whole toolchain is meant) |
+| `Target Profile` | The exact compatibility contract an operation package is compiled against. It is identified separately from the runtime that implements it. | runtime version, platform |
+| `Application` | Source that declares operations against one or more lawpacks, with a declared budget per operation. | app package, program (for the whole application) |
+| `Operation Package` | A runtime's compiled, verifiable and admissible unit of execution, built from an application for one target profile. | package (unqualified), bundle, artifact (unqualified) |
+| `Dependency Package` | An external distribution unit, such as an npm package or a Cargo crate. | package (unqualified), module |
+| `Dependency` | A relationship: something a component requires. A dependency can be a lawpack, a toolchain, a runtime or a dependency package. | (none; it is a relationship, never a kind) |
+
+### Contracts
+
+| Term | Correct use | Avoid |
+| --- | --- | --- |
+| `Contract` | A declared set of obligations at a boundary between components. Every contract has a kind. | (an unqualified contract when its kind matters) |
+| `Interface Contract` | A contract that defines the data exchanged between components, such as a GraphQL schema shared by an application and a runtime. | schema (alone), API |
+| `Lawpack` | A contract that packages an application's domain schemas, obstructions and law declarations, named and versioned, for the toolchain and runtime to enforce. | law bundle, rule pack |
+
+### Rules for these terms
+
+- **Implementing `ContinuumRuntime` does not establish support for operation
+  packages.** The shared witnessed-history contract and the requirements for
+  running a particular compiled operation are separate compatibility questions.
+  A WARPSpace rejects an incompatible runtime selection even when it satisfies
+  `ContinuumRuntime`.
+- **Contract kinds are not interchangeable.** An interface contract gets no
+  runtime enforcement from sharing the umbrella. It becomes a lawpack only
+  through an explicit translation with defined semantics.
+- **Qualify "package"** wherever the kind would otherwise be ambiguous, as an
+  operation package or a dependency package.
+- **Version 1 compatibility.** In version 1 `warpspace.toml`, `[runtime]` keeps
+  its environment meaning, `[packages]` lists dependency packages, and
+  `[contracts]` lists interface contracts. A new meaning arrives only through an
+  explicit schema migration, never by reinterpreting an existing key.
+
 ## Banned collapses
 
 If a new noun cannot survive these distinctions, it is probably sludge:
@@ -97,6 +152,11 @@ If a new noun cannot survive these distinctions, it is probably sludge:
 - neighborhood publication ≠ full braid witness
 - settlement result ≠ full reintegration detail
 - translated substrate evidence ≠ native Continuum witness
+- runtime ≠ environment
+- `ContinuumRuntime` implementation ≠ runtime compatible with an application's operation packages
+- operation package ≠ dependency package
+- interface contract ≠ lawpack
+- manifest ≠ lock
 
 ## Stable wire names that are not ontology
 
