@@ -379,14 +379,14 @@ Deliverables:
 
 Historical completion record, 2026-07-08:
 
-- completed in Continuum, Ambyte, Echo, and Xyph
+- completed in Continuum, Edict, Echo, and Xyph
 - XGA-GP0 issues and milestones are closed
 - first fixture: `payment_receipt_required@0`
 - first aperture: `payment_reliability@0`
 - first trace shape: `TraceRunReceiptV0`
 - successor XGA-GP1 issues:
   - Continuum: https://github.com/flyingrobots/continuum/issues/78
-  - Ambyte: https://github.com/ambyte-lang/ambyte/issues/136
+  - Edict: https://github.com/flyingrobots/edict/issues/136
   - Echo: https://github.com/flyingrobots/echo/issues/646
   - Xyph: https://github.com/flyingrobots/xyph/issues/79
 
