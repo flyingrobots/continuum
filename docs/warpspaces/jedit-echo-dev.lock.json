@@ -1,7 +1,7 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-05-09T18:36:39.097Z",
+  "lockedAt": "2026-12-05T04:57:02.749Z",
   "manifest": {
     "path": "jedit-echo-dev.toml",
     "sha256": "5ed85905f14c44d2e25429a8dda7baf091b31ba3775c3e94a153062e26014a94"
@@ -47,6 +47,8 @@
   "crates": {
     "wesley-core": "0.0.2"
   },
+  "packages": {},
+  "runtime": {},
   "contracts": {
     "jedit-text": {
       "repo": "jedit",
