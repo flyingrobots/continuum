@@ -7,7 +7,7 @@ status: proposed
 
 > **Status: proposed - design target, not an implemented contract.** This page
 > describes the intended application-facing observer API that Continuum runtimes
-> should converge on. It is not present in `schemas/`, Echo, `git-warp`, Edict,
+> should converge on. It is not present in `schemas/`, Echo, `git-warp`, Ambyte,
 > or Wesley today. Treat it as a target contract for runtime and compiler
 > planning, not as current capability evidence.
 
@@ -20,7 +20,7 @@ The intended readers are:
 - sibling runtime maintainers implementing Echo, `git-warp`, SQL/KV, or another
   Continuum target;
 - app authors defining domain-specific optics and intents;
-- compiler maintainers preparing the eventual Edict/Wesley path;
+- compiler maintainers preparing the eventual Ambyte/Wesley path;
 - review agents checking whether a runtime leaks substrate nouns into
   application code.
 
@@ -51,7 +51,7 @@ authored occurrence, not a raw mutation.
 This page does not make XYPH concepts native to Continuum. XYPH is used only as
 a concrete application example.
 
-This page also does not specify `git-warp` internals, Echo storage, Edict Core
+This page also does not specify `git-warp` internals, Echo storage, Ambyte Core
 IR, or Wesley code generation. Continuum owns the shared boundary. Runtime
 targets own their local implementations.
 
@@ -733,7 +733,7 @@ graph, worldline, materialization, or commit-walk nouns.
 Echo should implement the same contract using its retained state, strands,
 admission logs, proof envelopes, and local execution engine.
 
-Edict should eventually become the semantic authoring path for optic families,
+Ambyte should eventually become the semantic authoring path for optic families,
 intents, lawpacks, and target lowerings. Until then, TypeScript builders should
 behave like generated artifacts: canonical, serializable, digest-addressed, and
 hostile to closure-based semantics.
@@ -754,14 +754,14 @@ No substrate handles in app code.
 Phase 2:
 
 ```text
-Wesley validates and generates wrappers from schemas or Edict-compatible IR.
+Wesley validates and generates wrappers from schemas or Ambyte-compatible IR.
 Runtime targets register explicit lowerings.
 ```
 
 Phase 3:
 
 ```text
-Edict owns optics, intents, lawpacks, support obligations, and target lowerings.
+Ambyte owns optics, intents, lawpacks, support obligations, and target lowerings.
 Generated TypeScript/Rust APIs preserve the same call shape.
 ```
 

@@ -37,7 +37,7 @@ cross-repository release bar. It is not a product with an end-user UI funnel.
 So this repo optimizes for two readers a product-centred standard under-weights:
 
 1. **Sibling-repo maintainers** who must conform — Echo, `git-warp`, Wesley,
-   `warp-ttd`, Graft, Edict, `jedit`, WARP DRIVE, xyph. They need to know what
+   `warp-ttd`, Graft, Ambyte, `jedit`, WARP DRIVE, xyph. They need to know what
    their repo owes, where the authored home is, and what evidence closes a gap.
 2. **Coordination and review agents** that must retrieve the smallest relevant
    authoritative page by intent, without loading the whole corpus.

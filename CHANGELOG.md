@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Maintained docs name the Ambyte language and the renamed repositories
+  (`ambyte-lang/ambyte`, `flyingrobots/jim-editor`,
+  `flyingrobots/jim-warpspace`) by their current names (continuum#89).
 - The `jedit-echo-dev` WARPSpace example and the full README name Jim's
   editor repository by its post-rename location, `flyingrobots/jim-editor`
-  (flyingrobots/jim#31).
+  (flyingrobots/jim-warpspace#31).
 - Added the canonical Continuum Release Lifecycle and Runbook, replacing the
   placeholder release checklist with a full planned-to-closed lifecycle,
   release profile contract, release-type rules, scope reconciliation, immutable
