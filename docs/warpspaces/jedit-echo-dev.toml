@@ -14,7 +14,7 @@ rev = "c2328292cd6742c34d45a7ddd2b0ac3b94a92c30"
 path = "echo"
 
 [repos.jedit]
-git = "https://github.com/flyingrobots/jedit.git"
+git = "https://github.com/flyingrobots/jim-editor.git"
 rev = "a7d9fbf2ec5c1168da453e51c9912041ad795aae"
 path = "jedit"
 

@@ -70,7 +70,7 @@ Continuum is not an app by itself. It sits underneath and between runtimes and t
 | Project | What it is | How it uses Continuum | Status / target tier |
 | --- | --- | --- | --- |
 | [Echo](https://github.com/flyingrobots/echo) | Deterministic runtime over witnessed causal history. | Runtime participant and admission owner. | Target: T2/T3+ as native witnesses land.  |
-| [jedit](https://github.com/flyingrobots/jedit) | Terminal-first editor shaped around Echo-backed editing. | Product-pressure app over Echo. | Target: observable app.  |
+| [jim-editor](https://github.com/flyingrobots/jim-editor) | Terminal-first editor shaped around Echo-backed editing. | Product-pressure app over Echo. | Target: observable app.  |
 | [git-warp](https://github.com/git-stunts/git-warp) | Git-backed causal runtime direction. | Expected sibling runtime. | Target: T3 exchange; native evidence still open.  |
 | [Graft](https://github.com/flyingrobots/graft) | Structural observer and review engine for code. | Observer participant. | T2-style structural readings with honest evidence.  |
 | [WARP TTD](https://github.com/flyingrobots/warp-ttd) | Time-travel debugger and causal observer. | Debugger/operator participant. | Consumes T2/T4/T5 profiles from targets.  |

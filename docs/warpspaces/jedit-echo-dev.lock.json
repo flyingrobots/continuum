@@ -1,10 +1,10 @@
 {
   "kind": "warpspace.constellation-lock.v1",
   "version": 1,
-  "lockedAt": "2026-05-09T18:36:39.097Z",
+  "lockedAt": "2026-12-05T04:57:02.749Z",
   "manifest": {
     "path": "jedit-echo-dev.toml",
-    "sha256": "a2fd7eea62a57d0ad9561dd48bc56d8f406c7aee96009a556bec1d7bf0d31c0a"
+    "sha256": "5ed85905f14c44d2e25429a8dda7baf091b31ba3775c3e94a153062e26014a94"
   },
   "warpspace": {
     "name": "jedit-echo-dev",
@@ -29,7 +29,7 @@
     },
     {
       "name": "jedit",
-      "git": "https://github.com/flyingrobots/jedit.git",
+      "git": "https://github.com/flyingrobots/jim-editor.git",
       "rev": "a7d9fbf2ec5c1168da453e51c9912041ad795aae",
       "resolved": "a7d9fbf2ec5c1168da453e51c9912041ad795aae",
       "path": "jedit",
@@ -47,6 +47,8 @@
   "crates": {
     "wesley-core": "0.0.2"
   },
+  "packages": {},
+  "runtime": {},
   "contracts": {
     "jedit-text": {
       "repo": "jedit",
