@@ -102,6 +102,82 @@ remain with their owning components, subject to the shared contracts they
 implement. The [Warp CLI reference](../../apps/warp/README.md) describes the
 available tooling; a glossary entry does not imply a command or validator exists.
 
+The diagrams below show how the terms relate. They are illustrations, not
+schemas: they add no fields, tables or tooling, and the tables that follow
+remain the definitions.
+
+*Figure 1. Composition roles and their relationships.*
+
+```mermaid
+erDiagram
+    WARPSPACE ||--|| MANIFEST : "is declared by"
+    MANIFEST ||--o| LOCK : "resolves to"
+    LOCK ||--|| CONSTELLATION : records
+    WARPSPACE }o--|| ENVIRONMENT : "is realized in"
+    CONSTELLATION ||--o{ RUNTIME : selects
+    CONSTELLATION ||--o{ TOOLCHAIN : selects
+    CONSTELLATION ||--o{ APPLICATION : selects
+    CONSTELLATION ||--o{ LAWPACK : selects
+    RUNTIME }o--|| CONTINUUM_RUNTIME : "implements role of"
+    TARGET_PROVIDER ||--o{ TARGET_PROFILE : supplies
+    TOOLCHAIN }o--o{ TARGET_PROVIDER : uses
+    APPLICATION }o--o{ CONTRACT : "declares or uses"
+    TOOLCHAIN ||--o{ ARTIFACT : produces
+    ARTIFACT ||--o| OPERATION_PACKAGE : "may be"
+    OPERATION_PACKAGE }o--|| TARGET_PROFILE : "is compiled against"
+    OPERATION_PACKAGE }o--o{ RUNTIME : "is presented to"
+    DEPENDENCY_PACKAGE }o--o{ OPERATION_PACKAGE : "may distribute"
+```
+
+*Figure 2. Contract kinds. Both are contracts; neither becomes the other without
+an explicit translation.*
+
+```mermaid
+classDiagram
+    class Contract {
+        obligations at a boundary
+    }
+    class InterfaceContract {
+        exchanged data shapes
+        declared boundary obligations
+    }
+    class Lawpack {
+        name and version
+        schemas
+        obstruction definitions
+        law declarations
+    }
+    Contract <|-- InterfaceContract
+    Contract <|-- Lawpack
+```
+
+*Figure 3. From source to execution. Each arrow is a separate step with its own
+evidence; succeeding at one does not establish the next.*
+
+```mermaid
+flowchart LR
+    S[Application source] -->|compile with Toolchain| P[Operation Package]
+    P -->|check against Target Profile| V{Verified?}
+    V -->|yes| A{Admitted by Runtime?}
+    V -->|no| R1[Refused]
+    A -->|yes| X[Invocations executed]
+    A -->|no| R2[Refused]
+    X --> E[Receipts and evidence]
+```
+
+*Figure 4. Identity, selection and evidence over time. A changed selection needs
+its own evidence.*
+
+```mermaid
+stateDiagram-v2
+    [*] --> Declared: Manifest authored
+    Declared --> Resolved: Lock written
+    Resolved --> Checked: checks run on this selection
+    Checked --> Evidenced: passing result recorded with scope
+    Checked --> Resolved: failed or inconclusive
+    Evidenced --> Resolved: selection changed
+```
+
 ### The WARPSpace and its pins
 
 | Term | Correct use | Common mistake |
