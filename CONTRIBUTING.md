@@ -2,7 +2,7 @@
 
 Continuum is the coordination spine for a causal-computing stack. It owns shared
 truth across the stack (Echo, `git-warp`, Wesley, `warp-ttd`, WARP DRIVE, Graft,
-Edict, `jedit`, xyph); it does **not** own any runtime, substrate, or app. Keep
+Ambyte, `jedit`, xyph); it does **not** own any runtime, substrate, or app. Keep
 contributions on the boundary Continuum owns and link outward for everything
 below it.
 

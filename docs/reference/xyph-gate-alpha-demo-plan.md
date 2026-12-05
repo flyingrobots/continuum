@@ -10,7 +10,7 @@ Status anchor: 2026-07-08
 Live campaign state belongs in GitHub, not copied prose. Use these anchors:
 
 - Continuum vocabulary: https://github.com/flyingrobots/continuum/issues/78
-- Edict proof plan: https://github.com/flyingrobots/edict/issues/136
+- Ambyte proof plan: https://github.com/ambyte-lang/ambyte/issues/136
 - Echo trace receipt: https://github.com/flyingrobots/echo/issues/646
 - Xyph shadow Gate: https://github.com/flyingrobots/xyph/issues/79
 
@@ -68,7 +68,7 @@ XGA-GP0 anchors:
 | Repo | Issue | Responsibility |
 | --- | --- | --- |
 | `continuum` | https://github.com/flyingrobots/continuum/issues/77 | Evidence vocabulary anchor |
-| `edict` | https://github.com/flyingrobots/edict/issues/135 | `EchoProofPlanV0` scope |
+| `ambyte` | https://github.com/ambyte-lang/ambyte/issues/135 | `EchoProofPlanV0` scope |
 | `echo` | https://github.com/flyingrobots/echo/issues/645 | `TraceRunReceiptV0` scope |
 | `xyph` | https://github.com/flyingrobots/xyph/issues/77 | Shadow Gate workflow fixture |
 
@@ -151,9 +151,9 @@ This is the target flow once all first-version pieces exist.
 ```text
 1. Agent or developer proposes a protected change.
 2. Xyph identifies the affected workflow and aperture.
-3. Edict turns the proposal into a bounded intent.
-4. Edict emits or references a contract bundle and Target IR artifact.
-5. Edict emits `EchoProofPlanV0`.
+3. Ambyte turns the proposal into a bounded intent.
+4. Ambyte emits or references a contract bundle and Target IR artifact.
+5. Ambyte emits `EchoProofPlanV0`.
 6. Wesley/Continuum-authored canonical rules bind schema, codecs, and digests; early fixtures may stand in for generated artifacts without changing ownership.
 7. Echo validates the plan, bundle, basis, and authority posture.
 8. Echo executes or simulates deterministically.
@@ -284,9 +284,9 @@ For the demo, it should define fixture vocabulary only:
 Continuum must not freeze a broad protocol family before the owning repos prove
 the compiled artifact, invocation, witness, and settlement path.
 
-### Edict
+### Ambyte
 
-Edict owns the intent, target artifact, and proof-plan shape.
+Ambyte owns the intent, target artifact, and proof-plan shape.
 
 For the demo, it should emit or fixture:
 
@@ -298,7 +298,7 @@ For the demo, it should emit or fixture:
 - tick and structural bounds
 - obstruction taxonomy version
 
-Edict should use the existing local `proof_plan.rs` work as raw material, not as
+Ambyte should use the existing local `proof_plan.rs` work as raw material, not as
 a claim that proof planning is complete.
 
 ### Echo
@@ -343,7 +343,7 @@ a real blocked trace. Worker follows only after Gate can constrain it.
 The roadmap uses Wesley as the schema and canonical codec authority. If there is
 no separate Wesley repo yet, the first demo can use fixtures that stand in for
 Wesley-generated artifacts, but those fixtures must be treated as temporary
-consumers of the canonical contract, not as new authored homes. Edict may carry
+consumers of the canonical contract, not as new authored homes. Ambyte may carry
 fixture artifacts and Echo may validate them through seams, but neither repo
 should invent ad hoc canonical bytes or become the canonical codec owner.
 
@@ -379,14 +379,14 @@ Deliverables:
 
 Historical completion record, 2026-07-08:
 
-- completed in Continuum, Edict, Echo, and Xyph
+- completed in Continuum, Ambyte, Echo, and Xyph
 - XGA-GP0 issues and milestones are closed
 - first fixture: `payment_receipt_required@0`
 - first aperture: `payment_reliability@0`
 - first trace shape: `TraceRunReceiptV0`
 - successor XGA-GP1 issues:
   - Continuum: https://github.com/flyingrobots/continuum/issues/78
-  - Edict: https://github.com/flyingrobots/edict/issues/136
+  - Ambyte: https://github.com/ambyte-lang/ambyte/issues/136
   - Echo: https://github.com/flyingrobots/echo/issues/646
   - Xyph: https://github.com/flyingrobots/xyph/issues/79
 
@@ -405,7 +405,7 @@ Repo deliverables:
 | Repo | Deliverable |
 | --- | --- |
 | Continuum | `WitnessCapsuleV0`, `ApertureV0`, `HorizonDiffV0`, `ObligationV0` fixtures |
-| Edict | `EchoProofPlanV0` fixture and digest domain |
+| Ambyte | `EchoProofPlanV0` fixture and digest domain |
 | Echo | `TraceRunReceiptV0` and `TraceRowV0` fixture |
 | Xyph | aperture and policy config that names those refs |
 
@@ -431,7 +431,7 @@ Repo deliverables:
 | Repo | Deliverable |
 | --- | --- |
 | Continuum | fixture vocabulary and validation profile for base/head evidence refs |
-| Edict | fixture proof plans for base and head |
+| Ambyte | fixture proof plans for base and head |
 | Echo | fixture trace receipts for base and head |
 | Xyph | shadow Gate command and Horizon Diff renderer |
 
@@ -456,7 +456,7 @@ Definition of done:
 - the result is deterministic from fixtures
 - the output is legible to a platform engineer
 
-### XGA-GP3: Edict To Echo Core Trace
+### XGA-GP3: Ambyte To Echo Core Trace
 
 Purpose: complete the first real vertical substrate path.
 
@@ -464,7 +464,7 @@ Repo deliverables:
 
 | Repo | Deliverable |
 | --- | --- |
-| Edict | tiny source or fixture lowers to `TargetIrArtifact` and `EchoProofPlanV0` |
+| Ambyte | tiny source or fixture lowers to `TargetIrArtifact` and `EchoProofPlanV0` |
 | Echo | accepts the artifact/plan and emits deterministic `TraceRunReceiptV0` |
 | Continuum | validates the `WitnessCapsuleV0` vocabulary that Echo or Xyph assembles |
 | Xyph | consumes the real artifacts instead of static fixtures |
@@ -491,7 +491,7 @@ Repo deliverables:
 | Repo | Deliverable |
 | --- | --- |
 | Echo | obstruction fields carry enough structure for repair |
-| Edict | obstruction maps back to intent fields where possible |
+| Ambyte | obstruction maps back to intent fields where possible |
 | Xyph | context governor compiles finite repair menu |
 | Continuum | witness capsule vocabulary can carry obstruction and obligation refs |
 
@@ -519,7 +519,7 @@ Repo deliverables:
 | Xyph | policy evaluator returns `ALLOW`, `BLOCK`, `SHADOW`, `OVERRIDE_WITH_DEBT` |
 | Xyph | CLI or GitHub Action posts a PR verdict |
 | Continuum | capsule vocabulary carries verdict and obligation refs |
-| Edict | stable command or fixture surface for proof-plan generation |
+| Ambyte | stable command or fixture surface for proof-plan generation |
 | Echo | stable command or fixture surface for trace generation |
 
 Demo command:
@@ -553,7 +553,7 @@ Repo deliverables:
 | Echo | receipt distinguishes internal state transition from external effect claim |
 | Continuum | evidence posture can say claimed, observed, confirmed, stale, or contradicted |
 | Xyph | policy can require confirmation evidence before settlement |
-| Edict | intent can declare required effect confirmation |
+| Ambyte | intent can declare required effect confirmation |
 
 Definition of done:
 
@@ -572,7 +572,7 @@ Repo deliverables:
 | Xyph | local ledger index and obligation report |
 | Continuum | capsule fields support obligation status and evidence posture |
 | Echo | retained refs are stable enough for ledger records |
-| Edict | proof-plan digest and artifact digest are listed in ledger entries |
+| Ambyte | proof-plan digest and artifact digest are listed in ledger entries |
 
 Demo command:
 
@@ -597,7 +597,7 @@ Repo deliverables:
 | Continuum | validation profile for `WitnessCapsuleV0` |
 | Xyph | `xyph verify capsule <file>` |
 | Echo | trace receipt digest can be checked from capsule refs |
-| Edict | proof-plan digest can be checked from capsule refs |
+| Ambyte | proof-plan digest can be checked from capsule refs |
 
 Demo command:
 
@@ -622,7 +622,7 @@ Repo deliverables:
 | Xyph | trace viewer for blocked tick, denied capability, and missing evidence |
 | Xyph | export regression fixture from blocked trace |
 | Echo | trace coordinates remain stable enough for UI linking |
-| Edict | source or intent coordinate mapping |
+| Ambyte | source or intent coordinate mapping |
 
 Definition of done:
 
@@ -640,7 +640,7 @@ Repo deliverables:
 | --- | --- |
 | Xyph | Worker accepts one obligation and proposes a bounded repair |
 | Xyph | Worker output must pass Gate |
-| Edict | generated repair intent can be checked |
+| Ambyte | generated repair intent can be checked |
 | Echo | rerun proves whether the obligation closed |
 | Continuum | capsule vocabulary records the worker-authored path and evidence posture |
 
@@ -661,7 +661,7 @@ Repo deliverables:
 | Echo | state roots, local openings, causal slices, witness cores |
 | Continuum | capsule profile for Level 3 evidence |
 | Xyph | policy can require Level 3 for protected regions |
-| Edict | proof plan names required support material |
+| Ambyte | proof plan names required support material |
 
 Definition of done:
 
@@ -678,7 +678,7 @@ Repo deliverables:
 | Repo | Deliverable |
 | --- | --- |
 | Echo | trace commitments and proof backend |
-| Edict | proof-plan constraints mature enough for arithmetization |
+| Ambyte | proof-plan constraints mature enough for arithmetization |
 | Continuum | capsule can carry proof refs and verifier metadata |
 | Xyph | Gate verifies proofs instead of simulating traces |
 
@@ -785,10 +785,10 @@ xyph verify capsule artifacts/payment_receipt_required/head.capsule.json
 
 1. Complete XGA-GP1 by freezing the shared fixture vocabulary and digest domains.
 2. Add Continuum fixture vocabulary for capsule, aperture, diff, and obligation refs.
-3. Shape Edict `EchoProofPlanV0` around the existing skeleton.
+3. Shape Ambyte `EchoProofPlanV0` around the existing skeleton.
 4. Shape Echo `TraceRunReceiptV0` as fixture-backed trace evidence.
 5. Add Xyph shadow Gate command over fixtures.
-6. Replace fixtures with the first real Edict-to-Echo trace.
+6. Replace fixtures with the first real Ambyte-to-Echo trace.
 7. Add repair menu output.
 8. Move from shadow verdict to enforce verdict.
 

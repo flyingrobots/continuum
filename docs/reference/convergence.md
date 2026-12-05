@@ -28,7 +28,7 @@ Echo 1.0 =
   Continuum participation
   + durable Echo causal history
   + networked suffix exchange
-  + Edict artifact admission
+  + Ambyte artifact admission
   + native jedit operation execution
   + release integrity proof
 ```
@@ -45,7 +45,7 @@ release.
 | Continuum | Cross-repo vocabulary, profiles, release bar, compatibility-set shape, conformance posture, shared proof vocabulary. |
 | Echo | Runtime admission, WAL/WSC durability, receipts, readings, mutation execution, the Echo 1.0 release contract. |
 | `git-warp` | Causal suffix substrate behavior and peer exchange (from the `git-stunts/git-warp` side). |
-| Edict | Deterministic source, compiler, bundle identity, artifact schema, lawpack, target-profile lowering. |
+| Ambyte | Deterministic source, compiler, bundle identity, artifact schema, lawpack, target-profile lowering. |
 | `jedit` | Product operation semantics and the designated native operation proof. |
 | Graft | Structural observer posture and translated-vs-native evidence boundaries. |
 | WARP TTD | Debugger/trace/profile surfaces over Continuum-compatible participants. |
@@ -64,9 +64,9 @@ Negative cases, Compatibility set, and Pass rule. Summary:
 | --- | --- | --- | --- |
 | A — Continuum Protocol Spine | The stack has a versioned participant/profile vocabulary, conformance posture, receipt/obstruction vocabulary, profile discovery shape, and fixture/report format tied to exact commits. | Continuum | [continuum#31](https://github.com/flyingrobots/continuum/issues/31) |
 | B — Echo 1.0 Release Bar | Echo's own release bar passes and is linked to the Continuum compatibility set. | Echo | [echo#584](https://github.com/flyingrobots/echo/issues/584) |
-| C — Edict Artifact Admission | Edict defines deterministic bundle identity, artifact schemas, target-profile lowering, bundle-subject binding, invocation envelope semantics, capability/optic enforcement, and negative rejection cases. | Edict | [edict#11](https://github.com/flyingrobots/edict/issues/11) |
+| C — Ambyte Artifact Admission | Ambyte defines deterministic bundle identity, artifact schemas, target-profile lowering, bundle-subject binding, invocation envelope semantics, capability/optic enforcement, and negative rejection cases. | Ambyte | [ambyte#11](https://github.com/ambyte-lang/ambyte/issues/11) |
 | D — git-warp Suffix Exchange | Echo and `git-warp` exchange witnessed causal suffixes both directions over a real network boundary and deterministically handle duplicate, reordered, stale, tampered, disconnected, and resumed cases. | Continuum (profile) / `git-warp` (impl) | [continuum#33](https://github.com/flyingrobots/continuum/issues/33), [git-warp#663](https://github.com/git-stunts/git-warp/issues/663) |
-| E — jedit Native Operation Proof | Designated `jedit` operations compile through Edict, are admitted and invoked through Echo, and the old direct execution path is removed or provably unreachable. | `jedit` | [jedit#143](https://github.com/flyingrobots/jedit/issues/143) |
+| E — jedit Native Operation Proof | Designated `jedit` operations compile through Ambyte, are admitted and invoked through Echo, and the old direct execution path is removed or provably unreachable. | `jedit` | [jim-editor#143](https://github.com/flyingrobots/jim-editor/issues/143) |
 | F — Cross-Repo Release Integrity | The pinned compatibility set, proof packets, clean-room build, upgrade/rollback test, package verification, docs verification, and negative release demo all pass from exact commits. | Continuum | [continuum#32](https://github.com/flyingrobots/continuum/issues/32) |
 
 ## Goalpost ordering
@@ -79,8 +79,8 @@ GP0 control surface
   -> GP1 durable Echo causal history
   -> GP2 participant protocol spine
   -> GP3 networked suffix exchange
-  -> GP4 Edict artifact pipeline
-  -> GP5 native jedit-on-Edict execution
+  -> GP4 Ambyte artifact pipeline
+  -> GP5 native jedit-on-Ambyte execution
   -> GP6 release proof
 ```
 
@@ -96,7 +96,7 @@ or a successor with equivalent semantics) that pins:
 - Continuum commit and profile versions.
 - Echo commit and release-candidate version.
 - `git-warp` commit and suffix-exchange protocol version.
-- Edict commit, artifact schema version, and bundle digests.
+- Ambyte commit, artifact schema version, and bundle digests.
 - `jedit` commit and the designated operation set.
 - Graft / WARP TTD / WARP DRIVE / Wesley commits where they participate.
 - Workflow runs, proof-packet digests, network traces, conformance reports, and
