@@ -1,3 +1,4 @@
+import { defineTool, main as parleyMain } from 'parley-vous/write';
 import { initWarp } from './init.mjs';
 import { locateWarpspacePath } from './locator.mjs';
 import {
@@ -8,51 +9,196 @@ import {
   verifyWarpspace
 } from './warpspace.mjs';
 
+const RESULT_SCHEMA = {
+  type: 'object',
+  required: ['event'],
+  properties: {
+    event: { const: 'result' }
+  },
+  additionalProperties: true
+};
+
+const SCHEMAS = {
+  init: { id: 'qw.init.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  install: { id: 'qw.install.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  lock: { id: 'qw.warpspace.lock.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  verify: { id: 'qw.warpspace.verify.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  sync: { id: 'qw.warpspace.sync.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  doctor: { id: 'qw.warpspace.doctor.result', version: '1.0.0', schema: RESULT_SCHEMA },
+  locate: { id: 'qw.warpspace.locate.result', version: '1.0.0', schema: RESULT_SCHEMA }
+};
+
+const qwTool = defineTool({
+  name: 'qw',
+  version: '0.1.0',
+  retention: { count: 50 },
+  commands: {
+    init: {
+      intent: 'Bootstrap a new Continuum WARPspace',
+      effects: {
+        reads: ['<cwd>'],
+        writes: ['<projectDir>'],
+        network: false,
+        idempotent: false
+      },
+      emits: [SCHEMAS.init]
+    },
+    install: {
+      intent: 'Lock, sync, project runtime, and verify a WARPspace',
+      effects: {
+        reads: ['<manifest>'],
+        writes: ['<root>'],
+        network: true,
+        idempotent: true
+      },
+      emits: [SCHEMAS.install]
+    },
+    warpspace: {
+      intent: 'Manage pinned repo constellations (lock, verify, sync, doctor, locate)',
+      effects: {
+        reads: ['<manifest|lock>'],
+        writes: ['<root|lock>'],
+        network: true,
+        idempotent: true
+      },
+      emits: [
+        SCHEMAS.lock,
+        SCHEMAS.verify,
+        SCHEMAS.sync,
+        SCHEMAS.doctor,
+        SCHEMAS.locate
+      ]
+    }
+  },
+  human: formatHumanLine
+});
+
 export async function main(argv, io = {}) {
-  const stdout = bindWrite(io.stdout) ?? process.stdout.write.bind(process.stdout);
-  const stderr = bindWrite(io.stderr) ?? process.stderr.write.bind(process.stderr);
+  const stdout = toSink(io.stdout);
+  const stderr = toSink(io.stderr);
+  let parsedCommand = null;
 
-  if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
-    stdout(renderUsage());
-    return 0;
-  }
+  const opts = {
+    ...(io.cwd !== undefined ? { cwd: io.cwd } : {}),
+    ...(io.env !== undefined ? { env: io.env } : {}),
+    ...(io.home !== undefined ? { home: io.home } : {}),
+    ...(io.history !== undefined ? { history: io.history } : {}),
+    ...(io.now !== undefined ? { now: io.now } : {}),
+    ...(stdout ? { stdout } : {}),
+    ...(stderr ? { stderr } : {}),
+    resolved: (args, command) => {
+      parsedCommand = parseInvocation(args, command);
+      if (parsedCommand.name === 'warpspace') {
+        return {
+          command: 'warpspace',
+          subcommand: parsedCommand.subcommand,
+          options: parsedCommand.options,
+          positionals: parsedCommand.positionals
+        };
+      }
+      return {
+        command: parsedCommand.name,
+        options: parsedCommand.options,
+        positionals: parsedCommand.positionals
+      };
+    }
+  };
 
-  const [command, ...rest] = argv;
-
-  if (command === 'init') {
-    return runInit(rest, { stdout, stderr });
-  }
-
-  if (command === 'install') {
-    return runInstall(rest, { stdout, stderr });
-  }
-
-  if (command === 'warpspace') {
-    return runWarpspace(rest, { stdout, stderr });
-  }
-
-  stderr(`Unknown command: ${command}\n\n`);
-  stderr(renderUsage());
-  return 1;
+  return parleyMain(
+    qwTool,
+    ['qw', ...argv],
+    async (run) => {
+      if (parsedCommand.name === 'init') {
+        await handleInit(run, parsedCommand.options, parsedCommand.positionals);
+        return;
+      }
+      if (parsedCommand.name === 'install') {
+        await handleInstall(run, parsedCommand.options, parsedCommand.positionals);
+        return;
+      }
+      if (parsedCommand.name === 'warpspace') {
+        await handleWarpspace(run, parsedCommand);
+      }
+    },
+    opts
+  );
 }
 
-async function runInit(argv, { stdout, stderr }) {
-  const usage = renderInitUsage();
-  if (hasHelpFlag(argv)) {
-    stdout(usage);
-    return 0;
-  }
-
-  try {
-    const {
-      options,
-      positionals
-    } = parseInitArgs(argv, usage);
-
+function parseInvocation(args, command) {
+  if (command === 'init') {
+    const usage = renderInitUsage();
+    const { options, positionals } = parseInitArgs(args, usage);
     if (positionals.length !== 1) {
       throw new UsageError('Expected exactly one project directory.', usage);
     }
+    return { name: 'init', options, positionals };
+  }
 
+  if (command === 'install') {
+    const usage = renderInstallUsage();
+    const { options, positionals } = parseInstallArgs(args, usage);
+    if (positionals.length > 1) {
+      throw new UsageError('Expected at most one manifest path.', usage);
+    }
+    if (positionals.length === 1 && options.manifest != null) {
+      throw new UsageError('Use either positional manifest path or --manifest, not both.', usage);
+    }
+    return { name: 'install', options, positionals };
+  }
+
+  if (command === 'warpspace') {
+    const [subcommand, ...rest] = args;
+    if (subcommand == null) {
+      throw new UsageError('Expected a warpspace subcommand (lock, verify, sync, doctor, locate).', renderWarpspaceUsage());
+    }
+    if (subcommand === 'lock') {
+      const usage = renderWarpspaceLockUsage();
+      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set(['--lock', '--json']));
+      if (positionals.length !== 1) {
+        throw new UsageError('Expected exactly one manifest path.', usage);
+      }
+      return { name: 'warpspace', subcommand, options, positionals };
+    }
+    if (subcommand === 'verify') {
+      const usage = renderWarpspaceVerifyUsage();
+      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set(['--root', '--allow-dirty', '--json']));
+      if (positionals.length !== 1) {
+        throw new UsageError('Expected exactly one warpspace lock path.', usage);
+      }
+      return { name: 'warpspace', subcommand, options, positionals };
+    }
+    if (subcommand === 'sync') {
+      const usage = renderWarpspaceSyncUsage();
+      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set(['--root', '--json']));
+      if (positionals.length !== 1 || options.root == null) {
+        throw new UsageError('Expected exactly one warpspace lock path and --root <dir>.', usage);
+      }
+      return { name: 'warpspace', subcommand, options, positionals };
+    }
+    if (subcommand === 'doctor') {
+      const usage = renderWarpspaceDoctorUsage();
+      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set(['--root', '--allow-dirty', '--json']));
+      if (positionals.length !== 1) {
+        throw new UsageError('Expected exactly one warpspace lock path.', usage);
+      }
+      return { name: 'warpspace', subcommand, options, positionals };
+    }
+    if (subcommand === 'locate') {
+      const usage = renderWarpspaceLocateUsage();
+      const { options, positionals } = parseWarpspaceLocateArgs(rest, usage);
+      if (positionals.length !== 1) {
+        throw new UsageError('Expected exactly one path to locate.', usage);
+      }
+      return { name: 'warpspace', subcommand, options, positionals };
+    }
+    throw new UsageError(`Unknown warpspace command: ${subcommand}`, renderWarpspaceUsage());
+  }
+
+  throw new UsageError(`Unknown command: ${command}`, renderUsage());
+}
+
+async function handleInit(run, options, positionals) {
+  try {
     const result = await initWarp({
       projectDir: positionals[0],
       manifestPath: options.manifest ?? null,
@@ -61,60 +207,15 @@ async function runInit(argv, { stdout, stderr }) {
       force: Boolean(options.force),
       generate: !options.skipGenerate
     });
-
-    if (options.json) {
-      stdout(JSON.stringify({
-        success: true,
-        result,
-        timestamp: new Date().toISOString()
-      }, null, 2) + '\n');
-      return 0;
-    }
-
-    if (!options.quiet) {
-      stdout(`Initialized WARPspace: ${result.projectDir}\n`);
-      stdout(`Release: ${result.releaseId}\n`);
-      stdout(`Manifest: ${result.manifestPath}\n`);
-      stdout(`Template: ${result.template.id}\n`);
-      stdout(`Config: ${result.warpspacePath}\n`);
-      stdout(`Lock: ${result.lockPath}\n`);
-      if (result.toolchain.node != null) {
-        stdout(`Node runtime: ${result.toolchain.node.version} via ${result.toolchain.node.source}\n`);
-      } else {
-        stdout('Node runtime: not installed\n');
-      }
-      stdout(`Wesley tool: ${result.toolchain.wesley.package ?? 'wesley'} ${result.toolchain.wesley.version ?? ''}`.trimEnd() + '\n');
-      stdout(`Materialized families: ${result.materializedFamilies.map(family => family.id).join(', ')}\n`);
-      if (result.generated === 'completed') {
-        stdout(`Generation: ${result.generatedCommands.length} Wesley command(s) completed\n`);
-      } else {
-        stdout('Generation: skipped by flag\n');
-      }
-    }
-
-    return 0;
+    run.result({ event: 'result', ...result }, SCHEMAS.init);
+    run.end(0);
   } catch (error) {
-    return writeCommandError(stderr, error);
+    reportError(run, error, 'EINIT');
   }
 }
 
-async function runInstall(argv, { stdout, stderr }) {
-  const usage = renderInstallUsage();
-  if (hasHelpFlag(argv)) {
-    stdout(usage);
-    return 0;
-  }
-  const wantsJson = argv.includes('--json');
-
+async function handleInstall(run, options, positionals) {
   try {
-    const { options, positionals } = parseInstallArgs(argv, usage);
-    if (positionals.length > 1) {
-      throw new UsageError('Expected at most one manifest path.', usage);
-    }
-    if (positionals.length === 1 && options.manifest != null) {
-      throw new UsageError('Use either positional manifest path or --manifest, not both.', usage);
-    }
-
     const result = await installWarpspace({
       manifestPath: positionals[0] ?? options.manifest ?? 'warpspace.toml',
       root: options.root ?? null,
@@ -122,190 +223,103 @@ async function runInstall(argv, { stdout, stderr }) {
       allowDirty: Boolean(options.allowDirty),
       skipSync: Boolean(options.skipSync)
     });
-
-    if (options.json) {
-      stdout(JSON.stringify(result, null, 2) + '\n');
-      return result.ok ? 0 : 1;
-    }
-
+    run.result({ event: 'result', ...result }, SCHEMAS.install);
     if (!result.ok) {
-      if (!options.quiet) {
-        stderr(`Install failed: ${result.root}\n`);
-      }
-      stderr(renderWarpspaceIssues(result.verification));
-      return 1;
+      run.error({
+        code: 'warpspace.install_verification',
+        problem: `Install failed verification for ${result.root}`,
+        remedy: 'Run qw warpspace sync or resolve dirty/mismatched checkouts'
+      }, { verification: result.verification });
+      run.end(1);
+      return;
     }
-
-    if (!options.quiet) {
-      stdout(`Installed WARPspace: ${result.root}\n`);
-      stdout(`Lock: ${result.lockPath}\n`);
-      stdout(`Repos: ${result.locked.repoCount}\n`);
-      if (result.sync != null) {
-        stdout(`Synced repos: ${result.sync.repos.length}\n`);
-      }
-      if (result.runtime.status === 'written') {
-        stdout(`Runtime: ${result.runtime.path}\n`);
-      } else {
-        stdout(`Runtime: ${result.runtime.status} (${result.runtime.reason})\n`);
-      }
-    }
-
-    return 0;
+    run.end(0);
   } catch (error) {
-    if (wantsJson) {
-      return writeJsonCommandError(stdout, error, 'warp.install.error.v1');
-    }
-    return writeCommandError(stderr, error);
+    reportError(run, error, 'qw.install_failed');
   }
 }
 
-async function runWarpspace(argv, { stdout, stderr }) {
-  const [command, ...rest] = argv;
-  if (command == null || command === '--help' || command === '-h') {
-    stdout(renderWarpspaceUsage());
-    return 0;
-  }
+async function handleWarpspace(run, command) {
+  const { subcommand, options, positionals } = command;
 
-  if (command === 'lock') {
-    const usage = renderWarpspaceLockUsage();
-    if (hasHelpFlag(rest)) {
-      stdout(usage);
-      return 0;
-    }
+  if (subcommand === 'lock') {
     try {
-      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set([
-        '--lock',
-        '--json'
-      ]));
-      if (positionals.length !== 1) {
-        throw new UsageError('Expected exactly one manifest path.', usage);
-      }
       const result = await lockWarpspace({
         manifestPath: positionals[0],
         lockPath: options.lock ?? null
       });
-      if (options.json) {
-        stdout(JSON.stringify(result, null, 2) + '\n');
-      } else {
-        stdout(`Locked WARPspace: ${result.lockPath}\n`);
-        stdout(`Repos: ${result.repoCount}\n`);
-      }
-      return 0;
+      run.result({ event: 'result', ...result }, SCHEMAS.lock);
+      run.end(0);
     } catch (error) {
-      return writeCommandError(stderr, error);
+      reportError(run, error, 'warpspace.lock_failed');
     }
+    return;
   }
 
-  if (command === 'verify') {
-    const usage = renderWarpspaceVerifyUsage();
-    if (hasHelpFlag(rest)) {
-      stdout(usage);
-      return 0;
-    }
+  if (subcommand === 'verify') {
     try {
-      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set([
-        '--root',
-        '--allow-dirty',
-        '--json'
-      ]));
-      if (positionals.length !== 1) {
-        throw new UsageError('Expected exactly one warpspace lock path.', usage);
-      }
       const result = await verifyWarpspace({
         lockPath: positionals[0],
         root: options.root ?? null,
         allowDirty: Boolean(options.allowDirty)
       });
-      if (options.json) {
-        stdout(JSON.stringify(result, null, 2) + '\n');
-      } else if (result.ok) {
-        stdout(`WARPspace verified: ${result.root}\n`);
-      } else {
-        stderr(renderWarpspaceIssues(result));
+      run.result({ event: 'result', ...result }, SCHEMAS.verify);
+      if (!result.ok) {
+        run.error({
+          code: 'warpspace.verify_failed',
+          problem: `WARPspace verification failed: ${result.root}`,
+          remedy: 'Run qw warpspace sync or resolve dirty/mismatched checkouts'
+        }, { issues: result.issues });
+        run.end(1);
+        return;
       }
-      return result.ok ? 0 : 1;
+      run.end(0);
     } catch (error) {
-      return writeCommandError(stderr, error);
+      reportError(run, error, 'warpspace.verify_failed');
     }
+    return;
   }
 
-  if (command === 'sync') {
-    const usage = renderWarpspaceSyncUsage();
-    if (hasHelpFlag(rest)) {
-      stdout(usage);
-      return 0;
-    }
+  if (subcommand === 'sync') {
     try {
-      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set([
-        '--root',
-        '--json'
-      ]));
-      if (positionals.length !== 1 || options.root == null) {
-        throw new UsageError('Expected exactly one warpspace lock path and --root <dir>.', usage);
-      }
       const result = await syncWarpspace({
         lockPath: positionals[0],
         root: options.root
       });
-      if (options.json) {
-        stdout(JSON.stringify(result, null, 2) + '\n');
-      } else {
-        stdout(`Synced WARPspace: ${result.root}\n`);
-        for (const repo of result.repos) {
-          stdout(`- ${repo.name}: ${repo.resolved} at ${repo.path}\n`);
-        }
-      }
-      return 0;
+      run.result({ event: 'result', ...result }, SCHEMAS.sync);
+      run.end(0);
     } catch (error) {
-      return writeCommandError(stderr, error);
+      reportError(run, error, 'warpspace.sync_failed');
     }
+    return;
   }
 
-  if (command === 'doctor') {
-    const usage = renderWarpspaceDoctorUsage();
-    if (hasHelpFlag(rest)) {
-      stdout(usage);
-      return 0;
-    }
+  if (subcommand === 'doctor') {
     try {
-      const { options, positionals } = parseWarpspaceArgs(rest, usage, new Set([
-        '--root',
-        '--allow-dirty',
-        '--json'
-      ]));
-      if (positionals.length !== 1) {
-        throw new UsageError('Expected exactly one warpspace lock path.', usage);
-      }
       const result = await doctorWarpspace({
         lockPath: positionals[0],
         root: options.root ?? null,
         allowDirty: Boolean(options.allowDirty)
       });
-      if (options.json) {
-        stdout(JSON.stringify(result, null, 2) + '\n');
-      } else if (result.ok) {
-        stdout(`WARPspace doctor: ok\n`);
-      } else {
-        stderr(renderWarpspaceIssues(result.verification));
+      run.result({ event: 'result', ...result }, SCHEMAS.doctor);
+      if (!result.ok) {
+        run.error({
+          code: 'warpspace.doctor_failed',
+          problem: `WARPspace doctor failed: ${result.verification?.root ?? ''}`.trim(),
+          remedy: 'Run qw warpspace sync or resolve dirty/mismatched checkouts'
+        }, { verification: result.verification });
+        run.end(1);
+        return;
       }
-      return result.ok ? 0 : 1;
+      run.end(0);
     } catch (error) {
-      return writeCommandError(stderr, error);
+      reportError(run, error, 'warpspace.doctor_failed');
     }
+    return;
   }
 
-  if (command === 'locate') {
-    const usage = renderWarpspaceLocateUsage();
-    if (hasHelpFlag(rest)) {
-      stdout(usage);
-      return 0;
-    }
-    const wantsJson = rest.includes('--json');
+  if (subcommand === 'locate') {
     try {
-      const { options, positionals } = parseWarpspaceLocateArgs(rest, usage);
-      if (positionals.length !== 1) {
-        throw new UsageError('Expected exactly one path to locate.', usage);
-      }
       const result = await locateWarpspacePath({
         lockPath: options.lock ?? 'warpspace.lock.json',
         root: options.root ?? null,
@@ -313,29 +327,115 @@ async function runWarpspace(argv, { stdout, stderr }) {
         basis: options.basis ?? null,
         inputPath: positionals[0]
       });
-      if (options.json) {
-        stdout(JSON.stringify(result, null, 2) + '\n');
-      } else {
-        stdout(`${result.basisLocator ?? result.locator}\n`);
-      }
-      return 0;
+      run.result({ event: 'result', ...result }, SCHEMAS.locate);
+      run.end(0);
     } catch (error) {
-      if (wantsJson) {
-        return writeJsonCommandError(stdout, error, 'warp.warpspace.locate.error.v1', 'EWARP_LOCATE_FAILED');
-      }
-      return writeCommandError(stderr, error);
+      reportError(run, error, 'warpspace.locate_failed');
     }
   }
-
-  stderr(`Unknown warpspace command: ${command}\n\n`);
-  stderr(renderWarpspaceUsage());
-  return 1;
 }
 
-function bindWrite(target) {
-  return typeof target?.write === 'function'
-    ? target.write.bind(target)
-    : null;
+function reportError(run, error, fallbackCode) {
+  run.error({
+    code: toParleyCode(error?.code, fallbackCode),
+    problem: error?.message ?? String(error),
+    remedy: 'Check the command arguments and target WARPspace files'
+  }, error?.code ? { rawCode: String(error.code) } : undefined);
+  run.end(1);
+}
+
+function toParleyCode(rawCode, fallbackCode) {
+  if (typeof rawCode !== 'string' || rawCode.trim() === '') {
+    return fallbackCode;
+  }
+  const normalized = rawCode
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_.]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(normalized)) {
+    return normalized;
+  }
+  if (/^[a-z0-9_]+$/.test(normalized)) {
+    const [ns] = fallbackCode.split('.');
+    return `${ns}.${normalized}`;
+  }
+  return fallbackCode;
+}
+
+function formatHumanLine(line) {
+  if (line.event !== 'result') {
+    return null;
+  }
+  const schemaId = line._schema?.id;
+  if (schemaId === SCHEMAS.init.id) {
+    const lines = [
+      `Initialized WARPspace: ${line.projectDir}`,
+      `Release: ${line.releaseId}`,
+      `Manifest: ${line.manifestPath}`,
+      `Template: ${line.template?.id}`,
+      `Config: ${line.warpspacePath}`,
+      `Lock: ${line.lockPath}`,
+      line.toolchain?.node != null
+        ? `Node runtime: ${line.toolchain.node.version} via ${line.toolchain.node.source}`
+        : 'Node runtime: not installed',
+      `Wesley tool: ${line.toolchain?.wesley?.package ?? 'wesley'} ${line.toolchain?.wesley?.version ?? ''}`.trimEnd(),
+      `Materialized families: ${(line.materializedFamilies ?? []).map(family => family.id).join(', ')}`,
+      line.generated === 'completed'
+        ? `Generation: ${(line.generatedCommands ?? []).length} Wesley command(s) completed`
+        : 'Generation: skipped by flag'
+    ];
+    return lines.join('\n');
+  }
+  if (schemaId === SCHEMAS.install.id) {
+    if (!line.ok) {
+      return renderWarpspaceIssues(line.verification);
+    }
+    const lines = [
+      `Installed WARPspace: ${line.root}`,
+      `Lock: ${line.lockPath}`,
+      `Repos: ${line.locked?.repoCount}`,
+      ...(line.sync != null ? [`Synced repos: ${line.sync.repos.length}`] : []),
+      line.runtime?.status === 'written'
+        ? `Runtime: ${line.runtime.path}`
+        : `Runtime: ${line.runtime?.status} (${line.runtime?.reason})`
+    ];
+    return lines.join('\n');
+  }
+  if (schemaId === SCHEMAS.lock.id) {
+    return `Locked WARPspace: ${line.lockPath}\nRepos: ${line.repoCount}`;
+  }
+  if (schemaId === SCHEMAS.verify.id) {
+    return line.ok
+      ? `WARPspace verified: ${line.root}`
+      : renderWarpspaceIssues(line);
+  }
+  if (schemaId === SCHEMAS.sync.id) {
+    const lines = [`Synced WARPspace: ${line.root}`];
+    for (const repo of line.repos ?? []) {
+      lines.push(`- ${repo.name}: ${repo.resolved} at ${repo.path}`);
+    }
+    return lines.join('\n');
+  }
+  if (schemaId === SCHEMAS.doctor.id) {
+    return line.ok
+      ? 'WARPspace doctor: ok'
+      : renderWarpspaceIssues(line.verification);
+  }
+  if (schemaId === SCHEMAS.locate.id) {
+    return String(line.basisLocator ?? line.locator);
+  }
+  return null;
+}
+
+function toSink(target) {
+  if (typeof target === 'function') {
+    return { write: target };
+  }
+  if (typeof target?.write === 'function') {
+    return { write: target.write.bind(target) };
+  }
+  return null;
 }
 
 class UsageError extends Error {
@@ -344,43 +444,6 @@ class UsageError extends Error {
     this.code = 'EUSAGE';
     this.usage = usage;
   }
-}
-
-function hasHelpFlag(argv) {
-  return argv.includes('--help') || argv.includes('-h');
-}
-
-function writeCommandError(stderr, error) {
-  if (isUsageError(error)) {
-    stderr(`${error.message}\n\n${error.usage}`);
-    return 1;
-  }
-  if (isUserFacingError(error)) {
-    stderr(`${error.message}\n`);
-    return 1;
-  }
-  stderr(`${error?.stack || error?.message || String(error)}\n`);
-  return 1;
-}
-
-function writeJsonCommandError(stdout, error, kind, fallbackCode = 'EINSTALL') {
-  stdout(JSON.stringify({
-    kind,
-    ok: false,
-    error: {
-      code: error?.code ?? fallbackCode,
-      message: error?.message ?? String(error)
-    }
-  }, null, 2) + '\n');
-  return 1;
-}
-
-function isUsageError(error) {
-  return error?.code === 'EUSAGE';
-}
-
-function isUserFacingError(error) {
-  return error?.expose === true;
 }
 
 function parseInitArgs(argv, usage) {
@@ -558,33 +621,17 @@ function renderUsage() {
     'Usage:',
     '  qw init <projectDir> [--profile demo] [--manifest <path>]',
     '  qw install [warpspace.toml] [--manifest <path>] [--root <dir>] [--lock <path>] [--skip-sync] [--json]',
-    '  qw warpspace <lock|verify|sync|doctor> ...',
-    '',
-    'Options:',
-    '  --profile <id>         Use a built-in Continuum release profile such as demo',
-    '  --manifest <path>      init: continuum-stack-release.json; install: warpspace.toml',
-    '  --authority-root <p>   Override the Continuum authored-home root',
-    '  --skip-generate        Do not invoke Wesley during bootstrap',
-    '  --force                Initialize into a non-empty target directory',
-    '  --json                 Emit structured JSON output',
-    '  -q, --quiet            Suppress success text output',
-    '  -h, --help             Show this help text',
+    '  qw warpspace <lock|verify|sync|doctor|locate> ...',
     ''
   ].join('\n');
 }
 
 function renderInitUsage() {
-  return [
-    'Usage: qw init <projectDir> [--profile demo] [--manifest <path>]',
-    ''
-  ].join('\n');
+  return 'Usage: qw init <projectDir> [--profile demo] [--manifest <path>]\n';
 }
 
 function renderInstallUsage() {
-  return [
-    'Usage: qw install [warpspace.toml] [--manifest <path>] [--root <dir>] [--lock <path>] [--skip-sync] [--json]',
-    ''
-  ].join('\n');
+  return 'Usage: qw install [warpspace.toml] [--manifest <path>] [--root <dir>] [--lock <path>] [--skip-sync] [--json]\n';
 }
 
 function renderWarpspaceUsage() {
@@ -626,7 +673,7 @@ function renderWarpspaceIssues(result) {
     `WARPspace verification failed: ${result.root}`,
     ''
   ];
-  for (const issue of result.issues) {
+  for (const issue of result.issues ?? []) {
     lines.push(`- ${issue.repo}: ${issue.code}`);
     if (issue.path) {
       lines.push(`  path: ${issue.path}`);

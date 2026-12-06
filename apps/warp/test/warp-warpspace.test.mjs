@@ -97,11 +97,10 @@ test('warpspace lock resolves repo refs, syncs checkouts, and verifies clean hea
 
     const cli = await runCli(['warpspace', 'verify', lockPath, '--root', syncRoot, '--json']);
     assert.equal(cli.code, 1);
-    const parsed = JSON.parse(cli.stdout);
-    assert.equal(parsed.ok, false);
+    assert.equal(cli.result.ok, false);
     assert.ok(
-      parsed.issues.some(issue => issue.repo === 'echo' && issue.code === 'dirty-worktree'),
-      `expected dirty-worktree in CLI output, got ${JSON.stringify(parsed.issues)}`
+      cli.result.issues.some(issue => issue.repo === 'echo' && issue.code === 'dirty-worktree'),
+      `expected dirty-worktree in CLI output, got ${JSON.stringify(cli.result.issues)}`
     );
   } finally {
     await rm(tempDir, { recursive: true, force: true });
@@ -203,7 +202,7 @@ test('install locks, syncs, verifies, and writes a devcontainer runtime projecti
 
     const cli = await runCli(['install', manifestPath, '--json']);
     assert.equal(cli.code, 0);
-    const parsed = JSON.parse(cli.stdout);
+    const parsed = cli.result;
     assert.equal(parsed.ok, true);
     assert.equal(parsed.locked.repoCount, 1);
     assert.equal(parsed.runtime.status, 'written');
@@ -456,9 +455,10 @@ test('install skip-sync without checkouts reports verification failure without s
 
     const cli = await runCli(['install', manifestPath, '--skip-sync']);
     assert.equal(cli.code, 1);
-    assert.doesNotMatch(cli.stdout, /Installed WARPspace/);
-    assert.match(cli.stderr, /Install failed/);
-    assert.match(cli.stderr, /missing-checkout/);
+    assert.equal(cli.result.ok, false);
+    assert.equal(cli.error.code, 'warpspace.install_verification');
+    assert.match(cli.error.problem, /Install failed/);
+    assert.ok(cli.result.verification.issues.some(issue => issue.code === 'missing-checkout'));
     assert.equal(await pathExists(path.join(root, '.devcontainer', 'devcontainer.json')), true);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
@@ -472,12 +472,9 @@ test('install json mode serializes thrown install errors as json', async () => {
     const cli = await runCli(['install', path.join(tempDir, 'missing.toml'), '--json']);
 
     assert.equal(cli.code, 1);
-    assert.equal(cli.stderr, '');
-    const parsed = JSON.parse(cli.stdout);
-    assert.equal(parsed.kind, 'warp.install.error.v1');
-    assert.equal(parsed.ok, false);
-    assert.equal(parsed.error.code, 'EWARPSPACE_MANIFEST_NOT_FOUND');
-    assert.match(parsed.error.message, /Warpspace manifest not found/);
+    assert.equal(cli.error.event, 'error');
+    assert.equal(cli.error.code, 'qw.ewarpspace_manifest_not_found');
+    assert.match(cli.error.problem, /Warpspace manifest not found/);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
@@ -617,19 +614,19 @@ test('warpspace help and usage errors stay user-facing', async () => {
   assert.equal(help.code, 0);
   assert.equal(help.stderr, '');
 
-  // Usage errors exit non-zero, identify which input was rejected, and never leak a stack trace.
+  // Usage errors exit with Parley-vous startup failure (3), identify which input was rejected, and never leak a stack trace.
   const usageError = await runCli(['init', 'demo-app', '--manifest']);
-  assert.equal(usageError.code, 1);
+  assert.equal(usageError.code, 3);
   assert.match(usageError.stderr, /Missing value for --manifest/);
   assertNoStackTrace(usageError.stderr);
 
   const shortFlagError = await runCli(['warpspace', 'sync', 'demo.lock.json', '--root', '-q']);
-  assert.equal(shortFlagError.code, 1);
+  assert.equal(shortFlagError.code, 3);
   assert.match(shortFlagError.stderr, /Missing value for --root/);
   assertNoStackTrace(shortFlagError.stderr);
 
   const disallowedFlag = await runCli(['warpspace', 'lock', 'demo.toml', '--root', os.tmpdir()]);
-  assert.equal(disallowedFlag.code, 1);
+  assert.equal(disallowedFlag.code, 3);
   assert.match(disallowedFlag.stderr, /Unknown option: --root/);
   assertNoStackTrace(disallowedFlag.stderr);
 
@@ -639,7 +636,7 @@ test('warpspace help and usage errors stay user-facing', async () => {
     '--manifest',
     'flag-warpspace.toml'
   ]);
-  assert.equal(conflictingInstallManifest.code, 1);
+  assert.equal(conflictingInstallManifest.code, 3);
   assert.match(conflictingInstallManifest.stderr, /Use either positional manifest path or --manifest/);
   assertNoStackTrace(conflictingInstallManifest.stderr);
 
@@ -683,7 +680,7 @@ test('warpspace locate normalizes host and container projections to one typed lo
       '--json'
     ]);
     assert.equal(host.code, 0);
-    const hostParsed = JSON.parse(host.stdout);
+    const hostParsed = host.result;
 
     const container = await runCli([
       'warpspace',
@@ -700,7 +697,7 @@ test('warpspace locate normalizes host and container projections to one typed lo
       '--json'
     ]);
     assert.equal(container.code, 0);
-    const containerParsed = JSON.parse(container.stdout);
+    const containerParsed = container.result;
 
     assert.deepEqual(hostParsed.typedLocator, {
       kind: 'warp.locator.v1',
@@ -743,7 +740,7 @@ test('warpspace locate accepts repo paths whose names begin with dotdot text', a
       '--json'
     ]);
     assert.equal(located.code, 0);
-    const parsed = JSON.parse(located.stdout);
+    const parsed = located.result;
     assert.equal(parsed.repo, 'echo');
     assert.equal(parsed.repoRelativePath, '..data/file.txt');
     assert.deepEqual(parsed.typedLocator.segments, ['repo', 'echo', '..data', 'file.txt']);
@@ -782,8 +779,7 @@ test('warpspace locate rejects undeclared siblings and symlink escapes', async (
       '--json'
     ]);
     assert.equal(undeclared.code, 1);
-    const undeclaredError = JSON.parse(undeclared.stdout);
-    assert.equal(undeclaredError.error.code, 'EWARP_LOCATE_UNDECLARED_REPO');
+    assert.equal(undeclared.error.code, 'warpspace.ewarp_locate_undeclared_repo');
 
     const escaped = await runCli([
       'warpspace',
@@ -798,8 +794,7 @@ test('warpspace locate rejects undeclared siblings and symlink escapes', async (
       '--json'
     ]);
     assert.equal(escaped.code, 1);
-    const escapedError = JSON.parse(escaped.stdout);
-    assert.equal(escapedError.error.code, 'EWARP_LOCATE_OUTSIDE_ROOT');
+    assert.equal(escaped.error.code, 'warpspace.ewarp_locate_outside_root');
 
     const escapedNewLeaf = await runCli([
       'warpspace',
@@ -814,8 +809,7 @@ test('warpspace locate rejects undeclared siblings and symlink escapes', async (
       '--json'
     ]);
     assert.equal(escapedNewLeaf.code, 1);
-    const escapedNewLeafError = JSON.parse(escapedNewLeaf.stdout);
-    assert.equal(escapedNewLeafError.error.code, 'EWARP_LOCATE_OUTSIDE_ROOT');
+    assert.equal(escapedNewLeaf.error.code, 'warpspace.ewarp_locate_outside_root');
 
     const danglingEscape = await runCli([
       'warpspace',
@@ -830,8 +824,7 @@ test('warpspace locate rejects undeclared siblings and symlink escapes', async (
       '--json'
     ]);
     assert.equal(danglingEscape.code, 1);
-    const danglingEscapeError = JSON.parse(danglingEscape.stdout);
-    assert.equal(danglingEscapeError.error.code, 'EWARP_LOCATE_OUTSIDE_ROOT');
+    assert.equal(danglingEscape.error.code, 'warpspace.ewarp_locate_outside_root');
 
     const repoEscape = await runCli([
       'warpspace',
@@ -846,8 +839,7 @@ test('warpspace locate rejects undeclared siblings and symlink escapes', async (
       '--json'
     ]);
     assert.equal(repoEscape.code, 1);
-    const repoEscapeError = JSON.parse(repoEscape.stdout);
-    assert.equal(repoEscapeError.error.code, 'EWARP_LOCATE_OUTSIDE_REPO');
+    assert.equal(repoEscape.error.code, 'warpspace.ewarp_locate_outside_repo');
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
@@ -873,9 +865,7 @@ test('warpspace locate json errors use locate-domain fallback codes', async () =
       '--json'
     ]);
     assert.equal(malformedLock.code, 1);
-    const parsed = JSON.parse(malformedLock.stdout);
-    assert.equal(parsed.kind, 'warp.warpspace.locate.error.v1');
-    assert.equal(parsed.error.code, 'EWARP_LOCATE_FAILED');
+    assert.equal(malformedLock.error.code, 'warpspace.locate_failed');
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
@@ -916,9 +906,8 @@ test('warpspace locate rejects files that are not constellation locks', async ()
       '--json'
     ]);
     assert.equal(invalidKind.code, 1);
-    const parsed = JSON.parse(invalidKind.stdout);
-    assert.equal(parsed.error.code, 'EWARP_LOCK_INVALID');
-    assert.match(parsed.error.message, /must declare kind "warpspace\.constellation-lock\.v1"/);
+    assert.equal(invalidKind.error.code, 'warpspace.ewarp_lock_invalid');
+    assert.match(invalidKind.error.problem, /must declare kind "warpspace\.constellation-lock\.v1"/);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
@@ -1283,16 +1272,88 @@ async function pathExists(targetPath) {
   }
 }
 
+function parseJsonl(text) {
+  return text
+    .split('\n')
+    .filter(Boolean)
+    .map(line => {
+      try {
+        return JSON.parse(line);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
 async function runCli(argv) {
   const stdout = [];
   const stderr = [];
-  const code = await main(argv, {
-    stdout: { write: chunk => stdout.push(chunk) },
-    stderr: { write: chunk => stderr.push(chunk) }
-  });
-  return {
-    code,
-    stdout: stdout.join(''),
-    stderr: stderr.join('')
-  };
+  const receiptCwd = await mkdtemp(path.join(os.tmpdir(), 'continuum-parley-'));
+  try {
+    const code = await main(argv, {
+      cwd: receiptCwd,
+      history: null,
+      stdout: { write: chunk => stdout.push(chunk) },
+      stderr: { write: chunk => stderr.push(chunk) }
+    });
+    const stdoutText = stdout.join('');
+    const stderrText = stderr.join('');
+    const outLines = parseJsonl(stdoutText);
+    const errLines = parseJsonl(stderrText);
+    return {
+      code,
+      stdout: stdoutText,
+      stderr: stderrText,
+      outLines,
+      errLines,
+      result: outLines.find(line => line.event === 'result') ?? null,
+      error: errLines.find(line => line.event === 'error' || line.event === 'startup.failed') ?? null
+    };
+  } finally {
+    await rm(receiptCwd, { recursive: true, force: true });
+  }
 }
+
+test('qw emits Parley-vous JSONL with receipt by default and prose with --human', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'continuum-warpspace-'));
+  const lockPath = path.join(tempDir, 'warpspace.lock.json');
+
+  try {
+    await writeLocateLock(lockPath);
+    const jsonl = await runCli([
+      'warpspace',
+      'locate',
+      'echo/src/lib.rs',
+      '--lock',
+      lockPath,
+      '--root',
+      tempDir,
+      '--cwd',
+      tempDir
+    ]);
+    assert.equal(jsonl.code, 0);
+    assert.equal(jsonl.outLines[0]?.event, 'run');
+    assert.equal(jsonl.outLines[0]?._schema?.id, 'parley-vous.run.bootstrap');
+    assert.equal(jsonl.result?._schema?.id, 'qw.warpspace.locate.result');
+    assert.equal(jsonl.result?.locator, 'warp://jim/repo/echo/src/lib.rs');
+    assert.equal(jsonl.outLines.at(-1)?.event, 'end');
+
+    const human = await runCli([
+      '--human',
+      'warpspace',
+      'locate',
+      'echo/src/lib.rs',
+      '--lock',
+      lockPath,
+      '--root',
+      tempDir,
+      '--cwd',
+      tempDir
+    ]);
+    assert.equal(human.code, 0);
+    assert.match(human.stdout, /warp:\/\/jim\/repo\/echo\/src\/lib\.rs/);
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});

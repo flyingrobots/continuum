@@ -5,5 +5,8 @@
   "type": "module",
   "bin": {
     "qw": "bin/warp.mjs"
+  },
+  "dependencies": {
+    "parley-vous": "git+https://github.com/flyingrobots/parley-vous.git#path:packages/parley-vous"
   }
 }
