@@ -57,5 +57,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node-version }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: "9"
+      - uses: oven-sh/setup-bun@v2
+      - name: Install warp dependencies
+        run: pnpm --dir apps/warp install --frozen-lockfile
+      - name: Build parley-vous Node entrypoint
+        run: bun run --cwd apps/warp/node_modules/parley-vous build:writer
       - name: node --test
         run: node --test 'apps/warp/test/**/*.test.mjs'
