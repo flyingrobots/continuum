@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/
 import { pathToFileURL } from 'node:url';
 
 import { main } from '../src/cli.mjs';
+import { checkRecord, schemaSubsetGap } from 'parley-vous/write';
 import {
   installWarpspace,
   lockWarpspace,
@@ -1353,6 +1354,236 @@ test('qw emits Parley-vous JSONL with receipt by default and prose with --human'
     ]);
     assert.equal(human.code, 0);
     assert.match(human.stdout, /warp:\/\/jim\/repo\/echo\/src\/lib\.rs/);
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('qw --schema emits distinct strict Draft 2020-12 schemas for all 7 qw.*.result types', async () => {
+  const cli = await runCli(['--schema']);
+  assert.equal(cli.code, 0);
+
+  const schemaLines = cli.outLines.filter(
+    line => line.event === 'schema' && line.id?.startsWith('qw.')
+  );
+  const expectedIds = [
+    'qw.init.result',
+    'qw.install.result',
+    'qw.warpspace.lock.result',
+    'qw.warpspace.verify.result',
+    'qw.warpspace.sync.result',
+    'qw.warpspace.doctor.result',
+    'qw.warpspace.locate.result'
+  ];
+
+  assert.deepEqual(
+    schemaLines.map(line => line.id).sort(),
+    [...expectedIds].sort()
+  );
+
+  const byId = new Map(schemaLines.map(line => [line.id, line.schema]));
+  for (const id of expectedIds) {
+    const schema = byId.get(id);
+    assert.ok(schema, `missing schema for ${id}`);
+    assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+    assert.equal(schema.additionalProperties, false, `${id} must set additionalProperties: false`);
+    assert.equal(schemaSubsetGap(schema), null, `${id} must stay inside parley-vous schema subset`);
+    assert.ok(schema.required.includes('kind'), `${id} must require kind`);
+    assert.ok(schema.required.includes('_schema'), `${id} must require _schema`);
+
+    const bogusCheck = checkRecord({ event: 'result', unexpectedField: true }, schema);
+    assert.equal(bogusCheck.ok, false, `${id} must reject arbitrary objects`);
+  }
+
+  assert.equal(
+    new Set(schemaLines.map(line => JSON.stringify(line.schema))).size,
+    expectedIds.length,
+    'all 7 qw.*.result schemas must be distinct'
+  );
+});
+
+test('emitted qw.*.result records validate against their declared --schema documents', async () => {
+  const schemaCli = await runCli(['--schema']);
+  assert.equal(schemaCli.code, 0);
+  const schemas = new Map(
+    schemaCli.outLines
+      .filter(line => line.event === 'schema' && line.id?.startsWith('qw.'))
+      .map(line => [line.id, line.schema])
+  );
+
+  function assertMatchesDeclaredSchema(cli, expectedSchemaId) {
+    assert.ok(cli.result, `expected result record for ${expectedSchemaId}`);
+    assert.equal(cli.result._schema?.id, expectedSchemaId);
+    const schema = schemas.get(expectedSchemaId);
+    assert.ok(schema, `missing declared schema ${expectedSchemaId}`);
+    const checked = checkRecord(cli.result, schema);
+    assert.equal(
+      checked.ok,
+      true,
+      `${expectedSchemaId} validation failed: ${checked.ok ? '' : checked.errors.join('; ')}`
+    );
+
+    const withExtra = checkRecord({ ...cli.result, __unexpectedExtra: 123 }, schema);
+    assert.equal(withExtra.ok, false, `${expectedSchemaId} must reject extra top-level properties`);
+  }
+
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'continuum-warpspace-schemas-'));
+  const upstreamRoot = path.join(tempDir, 'upstream');
+  const root = path.join(tempDir, 'workspace');
+  const manifestPath = path.join(root, 'warpspace.toml');
+  const lockPath = path.join(root, 'warpspace.lock.json');
+  const initProjectDir = path.join(tempDir, 'init-project');
+
+  try {
+    const echo = await createGitRepo({
+      repoPath: path.join(upstreamRoot, 'echo'),
+      fileName: 'echo.txt',
+      content: 'echo\n'
+    });
+
+    await mkdir(root, { recursive: true });
+    await writeFile(
+      manifestPath,
+      [
+        'version = 1',
+        '',
+        '[warpspace]',
+        'name = "schema-test"',
+        '',
+        '[repos.echo]',
+        `git = ${JSON.stringify(echo.repoPath)}`,
+        `rev = ${JSON.stringify(echo.head)}`,
+        'path = "echo"',
+        ''
+      ].join('\n'),
+      'utf8'
+    );
+
+    // 1. qw warpspace lock
+    const lockCli = await runCli(['warpspace', 'lock', manifestPath, '--lock', lockPath]);
+    assert.equal(lockCli.code, 0);
+    assertMatchesDeclaredSchema(lockCli, 'qw.warpspace.lock.result');
+
+    // 2. qw warpspace sync
+    const syncCli = await runCli(['warpspace', 'sync', lockPath, '--root', root]);
+    assert.equal(syncCli.code, 0);
+    assertMatchesDeclaredSchema(syncCli, 'qw.warpspace.sync.result');
+
+    // 3. qw warpspace verify (ok: true)
+    const verifyOkCli = await runCli(['warpspace', 'verify', lockPath, '--root', root]);
+    assert.equal(verifyOkCli.code, 0);
+    assertMatchesDeclaredSchema(verifyOkCli, 'qw.warpspace.verify.result');
+
+    // 4. qw warpspace doctor (ok: true)
+    const doctorOkCli = await runCli(['warpspace', 'doctor', lockPath, '--root', root]);
+    assert.equal(doctorOkCli.code, 0);
+    assertMatchesDeclaredSchema(doctorOkCli, 'qw.warpspace.doctor.result');
+
+    // 5. qw warpspace locate (without --basis and with --basis)
+    const locateCli = await runCli([
+      'warpspace', 'locate', 'echo/echo.txt',
+      '--lock', lockPath, '--root', root, '--cwd', root
+    ]);
+    assert.equal(locateCli.code, 0);
+    assertMatchesDeclaredSchema(locateCli, 'qw.warpspace.locate.result');
+
+    const locateBasisCli = await runCli([
+      'warpspace', 'locate', 'echo/echo.txt',
+      '--lock', lockPath, '--root', root, '--cwd', root, '--basis', 'head'
+    ]);
+    assert.equal(locateBasisCli.code, 0);
+    assertMatchesDeclaredSchema(locateBasisCli, 'qw.warpspace.locate.result');
+
+    // 6. qw install (ok: true)
+    const installOkCli = await runCli(['install', manifestPath, '--root', root, '--lock', lockPath]);
+    assert.equal(installOkCli.code, 0);
+    assertMatchesDeclaredSchema(installOkCli, 'qw.install.result');
+
+    // Dirty checkout -> ok: false edges for verify, doctor, and install (--skip-sync on missing root)
+    await writeFile(path.join(root, 'echo', 'echo.txt'), 'dirty\n', 'utf8');
+
+    const verifyFailCli = await runCli(['warpspace', 'verify', lockPath, '--root', root]);
+    assert.equal(verifyFailCli.code, 1);
+    assert.equal(verifyFailCli.result.ok, false);
+    assertMatchesDeclaredSchema(verifyFailCli, 'qw.warpspace.verify.result');
+
+    const doctorFailCli = await runCli(['warpspace', 'doctor', lockPath, '--root', root]);
+    assert.equal(doctorFailCli.code, 1);
+    assert.equal(doctorFailCli.result.ok, false);
+    assertMatchesDeclaredSchema(doctorFailCli, 'qw.warpspace.doctor.result');
+
+    const missingRoot = path.join(tempDir, 'missing-root');
+    const installFailCli = await runCli([
+      'install', manifestPath, '--root', missingRoot, '--lock', lockPath, '--skip-sync'
+    ]);
+    assert.equal(installFailCli.code, 1);
+    assert.equal(installFailCli.result.ok, false);
+    assertMatchesDeclaredSchema(installFailCli, 'qw.install.result');
+
+    // 7. qw init --skip-generate
+    const initAuthority = path.join(tempDir, 'init-authority');
+    const initTemplateDir = path.join(initAuthority, 'template', 'files');
+    const initSchemaPath = path.join(initAuthority, 'schema.graphql');
+    const initWesleyPath = path.join(initAuthority, 'wesley.mjs');
+    const initManifestPath = path.join(initAuthority, 'manifest.json');
+    await mkdir(initTemplateDir, { recursive: true });
+    await writeFile(path.join(initTemplateDir, 'README.md'), '# __PROJECT_NAME__\n', 'utf8');
+    await writeFile(
+      path.join(initAuthority, 'template', 'template.json'),
+      JSON.stringify({
+        kind: 'warpspace.template.v1',
+        id: 'schema-test-template',
+        directories: ['.warpspace/packages', '.warpspace/cache', '.warpspace/downloads'],
+        copyFilesFrom: 'files'
+      }) + '\n',
+      'utf8'
+    );
+    await writeFile(initSchemaPath, 'type Query { ok: Boolean! }\n', 'utf8');
+    await writeFile(initWesleyPath, 'export default function() {}\n', 'utf8');
+    await writeFile(
+      initManifestPath,
+      JSON.stringify({
+        kind: 'continuum.stack-release.v1',
+        profile: 'demo',
+        releaseId: 'schema-test-release',
+        families: [
+          {
+            id: 'test-family',
+            version: '0.1.0',
+            sourcePath: 'schema.graphql',
+            materializeTo: 'contracts/test.graphql',
+            defaultProjections: ['typescript']
+          }
+        ],
+        toolchain: {
+          node: { source: 'system', versionRange: '>=18.0.0' },
+          wesley: {
+            package: '@wesley/host-node',
+            version: '0.1.0',
+            install: { source: 'local-sibling-entrypoint', path: 'wesley.mjs' }
+          }
+        },
+        bootstrap: {
+          template: {
+            id: 'schema-test-template',
+            artifactPath: 'template/template.json'
+          },
+          defaultOutputs: {
+            typescript: 'generated/ts'
+          }
+        }
+      }) + '\n',
+      'utf8'
+    );
+
+    const initCli = await runCli([
+      'init', initProjectDir,
+      '--manifest', initManifestPath,
+      '--authority-root', initAuthority,
+      '--skip-generate'
+    ]);
+    assert.equal(initCli.code, 0);
+    assertMatchesDeclaredSchema(initCli, 'qw.init.result');
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

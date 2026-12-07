@@ -1,6 +1,7 @@
 import { defineTool, main as parleyMain } from 'parley-vous/write';
 import { initWarp } from './init.mjs';
 import { locateWarpspacePath } from './locator.mjs';
+import { SCHEMAS } from './schemas.mjs';
 import {
   doctorWarpspace,
   installWarpspace,
@@ -8,25 +9,6 @@ import {
   syncWarpspace,
   verifyWarpspace
 } from './warpspace.mjs';
-
-const RESULT_SCHEMA = {
-  type: 'object',
-  required: ['event'],
-  properties: {
-    event: { const: 'result' }
-  },
-  additionalProperties: true
-};
-
-const SCHEMAS = {
-  init: { id: 'qw.init.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  install: { id: 'qw.install.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  lock: { id: 'qw.warpspace.lock.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  verify: { id: 'qw.warpspace.verify.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  sync: { id: 'qw.warpspace.sync.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  doctor: { id: 'qw.warpspace.doctor.result', version: '1.0.0', schema: RESULT_SCHEMA },
-  locate: { id: 'qw.warpspace.locate.result', version: '1.0.0', schema: RESULT_SCHEMA }
-};
 
 const qwTool = defineTool({
   name: 'qw',
