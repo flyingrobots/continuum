@@ -35,9 +35,14 @@ are tracked in follow-up tasks.
    dash-prefix rules (plus the dead-code `-q` bug in `qw init`), `parleyMain`
    global flags (`--human`, `--humanize`, `--dry-run`, `--schema`), exit/error
    taxonomy, and `@cliResult` typed schemas.
-3. **Result schemas are currently untyped wildcards** (`additionalProperties: true`
-   on `RESULT_SCHEMA`), whereas `cli/v1` `@cliResult` requires explicit typed
-   GraphQL output objects.
+3. **Result schemas are now strict Draft 2020-12 definitions** in
+   [apps/warp/src/schemas.mjs](../../../../apps/warp/src/schemas.mjs) (landed in
+   `flyingrobots/continuum#94`), replacing the earlier `RESULT_SCHEMA`
+   wildcard. Those 7 schemas use constructs outside `cli/v1` §6.1 (open maps,
+   typed dynamic maps, sum types, heterogeneous `evidence`, optional-vs-null
+   distinctions, literal constraints, string/array refinements, and unbounded
+   integers), so lossless `@cliResult` representability requires a separate
+   assessment.
 4. **Minor doc-vs-code drift exists** between `docs/reference/qw-cli.md` and
    `apps/warp/src/cli.mjs` (usage strings omit implemented flags; `--json` is a
    handler no-op; `init -q` is unreachable).
@@ -208,7 +213,7 @@ for the normative `cli/v1` rules summarized below.
 | 7 | `requireValue` and dash tokens | `requireValue` rejects `value.startsWith('-')` (so `-` is rejected); `parseInitArgs`, `parseWarpspaceArgs`, and `parseWarpspaceLocateArgs` treat unknown `-x` as a positional (and `init -q` is dead code). | `-` is a valid scalar value; any other `-...` token before `--` is an option (`cli.unknown_option` or `cli.missing_value`, except negative `Int` positionals). | Accept `cli/v1` dash-token rules (and fix `init -q`)? |
 | 8 | `parleyMain` global flags | `--human`, `--humanize`, `--dry-run`, `--schema` are intercepted globally before `--`. | No global options in `cli/v1` parser; adapter-owned under `--parley-vous` (RFC 0001 §7.2). | Confirm Parley-vous adapter boundary for global flags? |
 | 9 | Exit codes & error codes | `UsageError` and command-resolution errors go through `parleyMain` `fail()` -> `startup.*` on stderr, exit `3`. Handler errors -> `run.end(1)`, exit `1`. | `parseCli` is total and returns `cli.*` structured diagnostics; adapter maps to exit status. | Preserve exit `3` for `cli.*` parse failures in Parley-vous adapter or standardize exit `2`/`1`? |
-| 10 | Result schemas (`@cliResult`) | `RESULT_SCHEMA` uses `additionalProperties: true`; payloads contain nested objects and nullable fields (`basisLocator`, `sync`). | `@cliResult` requires explicit GraphQL output types. | Author full GraphQL output types for all 7 results? |
+| 10 | Result schemas (`@cliResult`) | Strict Draft 2020-12 schemas in [apps/warp/src/schemas.mjs](../../../../apps/warp/src/schemas.mjs) (`#94`) using open/dynamic maps, sum types, literals, refinements, optional vs null, and unbounded ints. | `@cliResult` (§6.1) admits closed objects, String/Boolean/32-bit Int/enums/lists without unions or refinements. | Require lossless representability; defer unsupported `@cliResult` migrations until assessed. |
 
 ## Test-observed invocation patterns
 

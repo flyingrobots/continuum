@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Ratified the `qw` Wesley CLI Canon `cli/v1` behavioral-delta decision in
+  `docs/method/backlog/up-next/DECISION_qw-cli-canon-v1.md` and updated the
+  `#95` parity inventory against `#94`'s strict result schemas
+  (continuum#96).
 - Maintained docs name the Ambyte language and the renamed repositories
   (`ambyte-lang/ambyte`, `flyingrobots/jim-editor`,
   `flyingrobots/jim-warpspace`) by their current names (continuum#89).
