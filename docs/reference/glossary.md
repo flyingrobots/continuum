@@ -271,11 +271,11 @@ distribute one; the distribution and execution roles remain distinct.
 
 The glossary does not reinterpret existing manifest or lock keys.
 
-| Existing `warpspace.toml` key | Preserved version 1 meaning |
+| Existing `warpspace.toml` key | Version 1 status in repository code |
 | --- | --- |
-| `[runtime]` | Environment configuration, including the devcontainer profile; it does not select Echo merely because the glossary uses `Runtime` for a different role. |
-| `[packages]` | npm dependency-package selections in the current version 1 format; it does not become a table for every dependency kind or for operation packages. |
-| `[contracts]` | Interface-contract declarations and their code-generation relationships; it does not become a general registry of all contract kinds. |
+| `[runtime.default]` / `[runtimes]` | `[runtime.default]` defines the devcontainer environment profile (`image`, `mount`, `env`) in `apps/warp/src/warpspace.mjs`; `[runtimes]` records target participation (`echo`, `git_warp`, `warp_ttd`) in `apps/warp/src/init.mjs`; top-level `[runtime]` is parsed as an unvalidated table. The glossary's `Runtime` role does not reinterpret these keys. |
+| `[contracts]` | Two unvalidated shapes exist in v1: `apps/warp/src/init.mjs` writes `[contracts]` with a `root` directory path, while `docs/warpspaces/jedit-echo-dev.toml` declares named `[contracts.<id>]` entries (`repo`, `schema`, `generator`). Neither shape is settled by the glossary. |
+| `[packages]` / `[install].packages` | `parseWarpspaceToml` accepts `[packages]` as an unvalidated top-level table without establishing a schema, while `apps/warp/src/init.mjs` writes `packages` as a path under `[install]`. The glossary introduces no new `[packages]` semantics. |
 
 Any new key, renamed key, or changed meaning requires an explicit schema change
 and compatibility policy. The same principle applies to corresponding lock
