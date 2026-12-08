@@ -112,7 +112,7 @@ Note that `kind` (and `ok` where present) are inside `properties` passed to
 - **Outside `cli/v1` §6.1**:
   - `kind: { const: 'warp.init.result.v1' }` and
     `toolchain.node.runtime: { const: 'node' }`.
-  - `NON_EMPTY_STRING` (`minLength: 1`) on 19 required/optional string fields.
+  - `NON_EMPTY_STRING` (`minLength: 1`) on 29 required/optional string fields.
   - Optional-but-present-non-null fields: `node.sourceSite`,
     `node.installRoot`, `wesley.versionSource`, `wesley.sourceSite`,
     `wesley.installRoot`.
@@ -154,7 +154,7 @@ Note that `kind` (and `ok` where present) are inside `properties` passed to
 - **Outside `cli/v1` §6.1**:
   - `kind: { const: 'warp.warpspace.lock.result.v1' }` and
     `lock.kind: { const: 'warpspace.constellation-lock.v1' }`.
-  - `NON_EMPTY_STRING` (`minLength: 1`) on 11 string fields.
+  - `NON_EMPTY_STRING` (`minLength: 1`) on 12 string fields.
   - Integer bounds / unbounded integers: `repoCount` (`minimum: 0`),
     `lock.version` (`minimum: 1`), `lock.warpspace.version` (`minimum: 1`).
   - Array refinement: `lock.repos` has `minItems: 1`.
