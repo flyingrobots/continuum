@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Assessed `cli/v1` (`@cliResult`, Wesley RFC 0001 §6.1) representability
+  across all seven `qw.*.result` schemas in `apps/warp/src/schemas.mjs` and
+  recorded the field-by-field matrix and gap routing in
+  `docs/method/backlog/up-next/RESEARCH_qw-cli-v1-result-schemas.md`
+  (continuum#106).
 - Ratified the `qw` Wesley CLI Canon `cli/v1` behavioral-delta decision in
   `docs/method/backlog/up-next/DECISION_qw-cli-canon-v1.md` and updated the
   `#95` parity inventory against `#94`'s strict result schemas
