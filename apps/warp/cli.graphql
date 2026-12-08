@@ -1,0 +1,114 @@
+"""CLI contract, not a GraphQL execution service."""
+schema @cliTool(
+  name: "qw"
+  version: "0.1.0"
+  intent: "Bootstrap and manage a Continuum WARPspace"
+) {
+  query: Query
+}
+
+type Query {
+  _cli: Boolean
+}
+
+directive @cliTool(name: String!, version: String!, intent: String!) on SCHEMA
+directive @cliCommand(
+  name: String!
+  intent: String!
+  idempotent: Boolean!
+  network: Boolean!
+  emits: [String!]! = []
+) on INPUT_OBJECT
+directive @pos(index: Int!, rest: Boolean = false) on INPUT_FIELD_DEFINITION
+directive @flag(name: String!, short: String) on INPUT_FIELD_DEFINITION
+directive @exclusive(group: String!) on INPUT_FIELD_DEFINITION
+
+"""Bootstrap a new Continuum WARPspace."""
+input InitArgs @cliCommand(
+  name: "init"
+  intent: "Bootstrap a new Continuum WARPspace"
+  idempotent: false
+  network: false
+) {
+  projectDir: String! @pos(index: 0)
+  profile: String @flag(name: "--profile")
+  manifest: String @flag(name: "--manifest")
+  authorityRoot: String @flag(name: "--authority-root")
+  skipGenerate: Boolean! = false @flag(name: "--skip-generate")
+  force: Boolean! = false @flag(name: "--force")
+}
+
+"""Lock, sync, project runtime, and verify a WARPspace."""
+input InstallArgs @cliCommand(
+  name: "install"
+  intent: "Lock, sync, project runtime, and verify a WARPspace"
+  idempotent: true
+  network: true
+) {
+  manifestPos: String @pos(index: 0) @exclusive(group: "manifestSource")
+  manifestFlag: String @flag(name: "--manifest") @exclusive(group: "manifestSource")
+  root: String @flag(name: "--root")
+  lock: String @flag(name: "--lock")
+  allowDirty: Boolean! = false @flag(name: "--allow-dirty")
+  skipSync: Boolean! = false @flag(name: "--skip-sync")
+}
+
+"""Resolve and write a WARPspace constellation lockfile."""
+input WarpspaceLockArgs @cliCommand(
+  name: "warpspace.lock"
+  intent: "Resolve and write a WARPspace constellation lockfile"
+  idempotent: true
+  network: true
+) {
+  manifestPath: String! @pos(index: 0)
+  lock: String @flag(name: "--lock")
+}
+
+"""Verify local WARPspace checkouts against a constellation lockfile."""
+input WarpspaceVerifyArgs @cliCommand(
+  name: "warpspace.verify"
+  intent: "Verify local WARPspace checkouts against a constellation lockfile"
+  idempotent: true
+  network: false
+) {
+  lockPath: String! @pos(index: 0)
+  root: String @flag(name: "--root")
+  allowDirty: Boolean! = false @flag(name: "--allow-dirty")
+}
+
+"""Clone, fetch, and check out pinned WARPspace repositories."""
+input WarpspaceSyncArgs @cliCommand(
+  name: "warpspace.sync"
+  intent: "Clone, fetch, and check out pinned WARPspace repositories"
+  idempotent: true
+  network: true
+) {
+  lockPath: String! @pos(index: 0)
+  root: String! @flag(name: "--root")
+}
+
+"""Diagnose WARPspace checkout and verification health."""
+input WarpspaceDoctorArgs @cliCommand(
+  name: "warpspace.doctor"
+  intent: "Diagnose WARPspace checkout and verification health"
+  idempotent: true
+  network: false
+) {
+  lockPath: String! @pos(index: 0)
+  root: String @flag(name: "--root")
+  allowDirty: Boolean! = false @flag(name: "--allow-dirty")
+}
+
+"""Resolve a local path to a typed WARPspace locator."""
+input WarpspaceLocateArgs @cliCommand(
+  name: "warpspace.locate"
+  intent: "Resolve a local path to a typed WARPspace locator"
+  idempotent: true
+  network: false
+) {
+  path: String! @pos(index: 0)
+  lock: String @flag(name: "--lock")
+  root: String @flag(name: "--root")
+  cwd: String @flag(name: "--cwd")
+  basis: String @flag(name: "--basis")
+}
