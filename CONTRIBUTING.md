@@ -42,6 +42,13 @@ node scripts/docs-lint.mjs
 node --test 'apps/warp/test/**/*.test.mjs'
 ```
 
+If you change `experiments/observer-relative-equivalence/`, also run its check
+(Python 3.12, no packages):
+
+```bash
+python experiments/observer-relative-equivalence/verify.py
+```
+
 Enable the versioned pre-commit hook once per checkout:
 
 ```bash
@@ -49,7 +56,7 @@ sh scripts/setup-hooks.sh
 ```
 
 After that setup, the `pre-commit` hook runs the documentation gate
-automatically. CI runs both checks on pull requests.
+automatically. CI runs all of these checks on pull requests.
 
 ## Testing principle
 
