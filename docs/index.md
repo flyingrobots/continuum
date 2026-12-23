@@ -44,6 +44,8 @@ For how this documentation is organized and the rules it follows, see the
 - [Overview](OVERVIEW.md) is the living explanation of the model.
 - [Observer API contract](explanation/observer-api-contract.md) describes the
   proposed observer/session/reading/intent contract for app-facing runtime APIs.
+- [Observer-relative equivalence](explanation/observer-relative-equivalence.md)
+  describes the proposed contract for claims that two histories are equivalent.
 - [Protocol profiles and capability tiers](explanation/protocol-profiles.md)
   describes proposed participation levels and profile names.
 - The full record lives in the [design packets](design/README.md), a **frozen

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the proposed observer-relative equivalence contract
+  (`docs/explanation/observer-relative-equivalence.md`), the glossary terms it
+  rests on (optic, equivalent under an optic, refinement of optics, joint
+  reading), and its synthetic lab under
+  `experiments/observer-relative-equivalence/`, which CI rebuilds and checks.
 - Assessed `cli/v1` (`@cliResult`, Wesley RFC 0001 §6.1) representability
   across all seven `qw.*.result` schemas in `apps/warp/src/schemas.mjs` and
   recorded the field-by-field matrix and gap routing in
