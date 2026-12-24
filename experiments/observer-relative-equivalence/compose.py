@@ -1,4 +1,5 @@
 from lab import oracle,digest,encode,evaluator,Path,sys,csv,io,worker
+from numeric_domain import evaluate as decide
 from projection import profiles,project,reference
 from collections import Counter
 import json
@@ -64,7 +65,7 @@ for w,view in enumerate(views):
                 observations=[dict(sub,identity=l+'-'+sid,obligation=l,producer='oracle',
                   tick=1,attempt=1,collection='complete',outcome='success' if v else 'failure')
                   for l,v in laws.items()])
-            code,r=evaluator.evaluate_document(b)
+            code,r=decide(b)
             if code or r['effective_eligibility']!=predicate: raise ValueError(r)
             rec[claim]=dict(bundle=b,receipt=r)
         decisions.append(dict(report=report,decisions=rec))

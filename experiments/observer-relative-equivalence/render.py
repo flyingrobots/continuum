@@ -29,4 +29,4 @@ svg+='<path fill="none" stroke="'+col+'" stroke-width="2.5" d="M58 '+y(0)+' Q393
 for(let i=0;i<=5;i++)svg+='<circle fill="'+col+'" cx="'+X(i)+'" cy="'+y(i)+'" r="4"/>'});
 get('plot').innerHTML=svg;
 get('desc').textContent=label=='exact'?'One tick history survives. Its canonical bytes match the sealed original by digest.':label=='semantic-only'?'One path survives. Both five and ten ticks give identical positions at every whole second. Add Pip to resolve the cadence.':mask===16?'All three paths end at 40 m. Add James to resolve the path, then Pip to resolve the tick rate.':'More than one sequence of positions fits these witnesses. Toggle another witness to narrow the field.'}
-draw()</script>""")
+draw()</script>""", encoding='utf-8', newline='\n')

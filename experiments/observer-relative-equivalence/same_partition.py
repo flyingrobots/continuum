@@ -2,8 +2,7 @@
 import json
 from pathlib import Path
 from copy import deepcopy
-import evaluator
-from jcs import canonicalize_bytes as canon
+from numeric_domain import encode as canon, evaluate as decide
 
 def load(name):
     return json.loads(Path('decisions/17-'+name+'.json').read_bytes())
@@ -16,10 +15,10 @@ for x in (l,j):
 d=l['decisions']['equivalent']
 expected='optics/Luna/endpoint/v1/equivalent'
 assert d['receipt']['policy_id']==expected
-assert evaluator.evaluate_document(d['bundle'])==(0,d['receipt'])
+assert decide(d['bundle'])==(0,d['receipt'])
 swap=deepcopy(d['bundle'])
 swap['policy']['id']=j['decisions']['equivalent']['receipt']['policy_id']
-code,new=evaluator.evaluate_document(swap)
+code,new=decide(swap)
 assert code==0 and new['effective_eligibility']
 assert canon(new)!=canon(d['receipt'])
 assert new==dict(d['receipt'],policy_id=swap['policy']['id'])

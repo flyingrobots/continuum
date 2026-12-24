@@ -20,4 +20,4 @@ let body=r.map(([x,u,a,f],i)=>{let p=[1,2,3,4,5].map(t=>x+u*t+a*t*t/2);
 return '<tr><th>'+[x,u,a,f].join(' · ')+'</th>'+[p[4],p.join(','),u+5*a,f,i].map((v,j)=>{let map=maps[j];if(!map.has(v))map.set(v,map.size+1);let k=map.get(v);return '<td style="background:hsl('+(k*83%360)+' 38% 28%)">G'+k+'<br>'+(j===4?'trace '+(i+1):v)+'</td>'}).join('')+'</tr>'}).join('');
 el('summary').textContent=r.length+' histories · mask '+mask;
 el('grid').innerHTML='<table><tr><th>x · v · a · Hz</th>'+['Luna / end','James / path','Fable / velocity','Pip / Hz','Astra / ticks'].map((n,j)=>'<th>'+n+'<br>'+maps[j].size+' groups</th>').join('')+'</tr>'+body+'</table>'}
-draw()</script>""")
+draw()</script>""", encoding='utf-8', newline='\n')

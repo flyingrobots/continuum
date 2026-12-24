@@ -4,7 +4,7 @@ from pathlib import Path
 from itertools import product
 from collections import Counter
 import evaluator
-from jcs import canonicalize_bytes as encode
+from numeric_domain import encode, evaluate as decide
 from hashlib import sha256
 
 def digest(x): return sha256(encode(x)).hexdigest()
@@ -17,7 +17,7 @@ def emit(name,x):
 def worker(views):
     # Separate directory and process. No trial, oracle, archive or result files copied.
     with tempfile.TemporaryDirectory() as d:
-        for f in ('physics.py','jcs.py'): shutil.copy(f,d)
+        for f in ('physics.py','jcs.py','numeric_domain.py'): shutil.copy(f,d)
         data=b''.join(encode(w)+b'\n' for w in views)
         b=subprocess.run([sys.executable,'-B','physics.py'],cwd=d,input=data,
                          capture_output=True,check=True).stdout
@@ -66,7 +66,7 @@ def evaluate(key,w,candidates,control=False):
                 tick=1,attempt=1,collection='complete',outcome='success' if v else 'failure')
                 for l,v in laws.items()])
         if key=='missing-observation': bundle['observations'].pop(0)
-        code,r=evaluator.evaluate_document(bundle)
+        code,r=decide(bundle)
         if code: raise RuntimeError(r)
         if r['effective_eligibility']: accepted.append(label)
         claims[label]=dict(bundle=bundle,receipt=r)

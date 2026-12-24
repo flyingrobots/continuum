@@ -10,7 +10,7 @@ Use Python 3.12. The lab needs no other package.
 python experiments/observer-relative-equivalence/verify.py
 ```
 
-The command rebuilds every file in a temporary directory, runs every check, and compares the results with this directory. It takes about half a minute and changes nothing in the checkout. CI runs the same command.
+The command rebuilds every file in a temporary directory, runs every check, and compares the results with this directory. It takes about a minute and changes nothing in the checkout. CI runs the same command.
 
 The three HTML files open locally in a browser and show precomputed results: `The-Missing-Middle.html` (what the testimony leaves), `Kitten-Optics.html` (five optics on the same histories) and `Optic-Composition.html` (every joint optic against every testimony).
 
@@ -52,6 +52,12 @@ The files call a testimony mask `witness_mask`. That "witness" is a party who st
 
 A tick is `[index, rate, acceleration, before, after]`. State units are quarter-metres and half-metres per second, so all arithmetic is exact. Each solver run starts in a fresh process with only the public law and the selected facts. That is separation by procedure, not a sandbox.
 
+### Numbers
+
+The lab uses integers only. Everything it encodes or evaluates lies between -1 (an impossible endpoint that exercises the empty inventory) and 36,864 (the number of evaluations, in one summary). Histories, readings and evidence stay between -1 and 300, and the documents and receipts of Axio's evaluator contain no integer other than 0, 1 and 2.
+
+The range matters because `jcs.py` writes an integer with all its digits, while RFC 8785 writes the nearest IEEE-754 double. The two agree for every integer up to 2^53 in magnitude and can differ beyond it. The defect belongs to Axio, so the copy here stays as it is. Instead, `numeric_domain.py` is the only way into `jcs.py` and `evaluator.py`: it refuses a float, or an integer outside the range above, before either sees it. `verify.py` fails if a script goes around it. An extension may widen the range, but not past 2^53 - 1.
+
 ## The campaigns
 
 | Script | Question | Output |
@@ -63,6 +69,8 @@ A tick is `[index, rate, acceleration, before, after]`. State units are quarter-
 | `all_truths.py` | What changes when any of the 36 histories is the realized one? | table [identified-only.csv](identified-only.csv) |
 | `closed_forms.py` | Does a second calculation give the same matrix? | none |
 | `commitment.py` | What does a retained digest give away? | none |
+| `numeric_domain.py` | Is a number outside the lab's range refused? | none |
+| `check_portable_html.py` | Are the HTML files the same bytes under Windows text defaults? | none |
 
 `render.py`, `explorer.py` and `make.py` build the three HTML files. `capture.py` makes a different trial; copy the directory first and remove `trial.json`, because the explorer's labels and several checks are specific to the shipped one.
 
@@ -98,6 +106,6 @@ Add a script, compare its results with values computed another way, list it in `
 | `evaluator.py` | `a3df167894fecb239fc970cfacd2ef2d4e0268b37a9da9aee12c2a63013b6001` |
 | `jcs.py` | `b7680f57e0b099556c4562326e88f941058edfc92cb0127b17d9e0e1274e1ff8` |
 
-The other scripts are the author's, with one change: `optics.py` imports its projections from `projection.py` instead of repeating them. Its output is byte-identical. `verify.py`, `all_truths.py`, `closed_forms.py` and `commitment.py` were written here.
+The other scripts are the author's, with small changes that leave all of the author's evidence and tables byte-identical. `optics.py` imports its projections from `projection.py` instead of repeating them. All of them now reach Axio's files through `numeric_domain.py`, the three HTML builders name their encoding and newline, and `make.py` keeps keyboard focus on its toggles. `verify.py`, `all_truths.py`, `closed_forms.py`, `commitment.py`, `numeric_domain.py` and `check_portable_html.py` were written here.
 
 The regression for separately held testimony (`collective/`) belongs to Echo and is not in this directory.

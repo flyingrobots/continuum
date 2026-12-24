@@ -6,6 +6,7 @@
 The manifest pins replay. It is not an oracle: each step compares its own results
 with closed-form values and fails before the manifest is consulted.
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 STEPS = [
     ['lab.py', 'generate'], ['optics.py', 'generate'], ['same_partition.py'],
     ['compose.py', 'generate'], ['render.py'], ['explorer.py'], ['make.py'],
+    ['check_portable_html.py'], ['numeric_domain.py'],
     ['closed_forms.py'], ['commitment.py'], ['all_truths.py', 'generate'],
 ]
 # Rebuilt files that are committed. All others are present only as digests.
@@ -47,11 +49,17 @@ def rebuild(work):
 
 def main():
     problems = [f'{n}: not the pinned Axio file' for n, d in AXIO.items() if sha(HERE / n) != d]
+    for path in HERE.glob('*.py'):
+        # Every value must pass numeric_domain.py on its way to Axio's files.
+        if path.name not in {*AXIO, 'numeric_domain.py', 'verify.py'} and re.search(
+                r'evaluate_document|(import|from) jcs', path.read_text(encoding='utf-8')):
+            problems.append(f'{path.name}: reaches Axio without numeric_domain.py')
     manifest = HERE / 'manifest.sha256'
     with tempfile.TemporaryDirectory() as d:
         built = rebuild(Path(d))
         if sys.argv[1:] == ['record']:
-            manifest.write_text(''.join(f'{h}  {n}\n' for n, h in sorted(built.items())))
+            manifest.write_text(''.join(f'{h}  {n}\n' for n, h in sorted(built.items())),
+                                encoding='utf-8', newline='\n')
             for name in PUBLISHED:
                 shutil.copy(Path(d) / name, HERE / name)
     pinned = {n: h for h, n in (line.split('  ', 1) for line in manifest.read_text().splitlines())}

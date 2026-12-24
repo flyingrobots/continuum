@@ -1,5 +1,6 @@
 """Compare one frozen inventory under five projections; no witness feedback."""
 from lab import oracle,digest,encode,evaluator,Path,sys,csv,io
+from numeric_domain import evaluate as decide
 from projection import profiles,project,reference
 from collections import Counter
 from copy import deepcopy
@@ -35,7 +36,7 @@ def check(key,mask,name,rows,readings,contract,allowed=True,missing=False):
              tick=1,attempt=1,collection='complete',outcome='success' if v else 'failure')
              for l,v in laws.items()])
         if missing: b['observations'].pop(0)
-        code,r=evaluator.evaluate_document(b)
+        code,r=decide(b)
         if code: raise ValueError(r)
         if r['effective_eligibility']: approved.append(verdict)
         decisions[verdict]=dict(bundle=b,receipt=r)

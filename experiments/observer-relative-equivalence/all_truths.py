@@ -13,9 +13,9 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-import evaluator
 from closed_forms import HISTORIES, TESTIMONY, candidates, partition
 from lab import digest, encode, worker
+from numeric_domain import evaluate
 from projection import profiles, project
 
 NAMES = ['James', 'Fable', 'Astra', 'Pip', 'Luna']
@@ -35,7 +35,7 @@ def decide(report, laws, required, omit=None):
     subject = dict(repository='flyingrobots/continuum', pull_request='simulation',
                    target=report['optics'], base=digest(profiles), head=head,
                    integration='all-truths-v1')
-    code, receipt = evaluator.evaluate_document(dict(
+    code, receipt = evaluate(dict(
         schema='axio.m0.2.input/1', subject=dict(subject, id=head),
         context=dict(evaluation_tick=2, window_start_tick=0, window_end_tick=2,
                      trusted_producers={k: ['closed-form'] for k in required},

@@ -8,9 +8,11 @@ body{margin:3vh auto;max-width:1080px;padding:0 3%;font:16px system-ui;backgroun
 const names=['James','Fable','Astra','Pip','Luna'],el=id=>document.getElementById(id);
 let W=0,O=9;
 const cells=D.map(([n,k,r,m],i)=>{let b=document.createElement('button');b.style.background=n===1?'#879bb8':m?'#f6ba55':r===1?'#65c6ab':'#884c63';b.title='Witnesses '+(i>>5)+' / optics '+(i%32)+' · '+r+' remaining';b.setAttribute('aria-label',b.title);b.onclick=()=>draw(i>>5,i%32);el('grid').append(b);return b});
+// Build each toggle once. Rebuilding them in draw() would drop keyboard focus.
+const toggles=['w','o'].map(id=>names.map((name,i)=>{let b=document.createElement('button');b.textContent=name+' · '+(id=='w'?['start','kick','law','rate','end']:['path','velocity','trace','rate','end'])[i];b.onclick=()=>id=='w'?draw(W^1<<i,O):draw(W,O^1<<i);el(id).append(b);return b}));
 function draw(w,o){cells[32*W+O].className='';W=w;O=o;cells[32*w+o].className='active';
 const [n,k,r,m]=D[32*w+o];el('position').textContent='ROW '+w+' / COLUMN '+o;
-for(const id of ['w','o']){el(id).innerHTML='';names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name+' · '+(id=='w'?['start','kick','law','rate','end']:['path','velocity','trace','rate','end'])[i];b.setAttribute('aria-pressed',!!((id=='w'?w:o)&1<<i));b.onclick=()=>id=='w'?draw(w^1<<i,o):draw(w,o^1<<i);el(id).append(b)})}
+toggles.forEach((row,t)=>row.forEach((b,i)=>b.setAttribute('aria-pressed',!!([w,o][t]&1<<i))));
 el('summary').innerHTML='<strong>'+r+' of '+n+' left</strong><br>'+k+' distinguishable groups. '+(n===1?'Testimony alone suffices.':m?'Every selected optic is necessary.':r===1?'Unique, with redundancy.':'Multiple histories fit.');
 el('detail').innerHTML=names.map((name,i)=>o&1<<i?'<p>Without '+name+': <b>'+D[32*w+(o^1<<i)][2]+' left</b></p>':'').join('')}
 draw(0,9)</script>

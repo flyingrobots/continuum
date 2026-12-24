@@ -1,7 +1,7 @@
 """Public finite law family. Position in quarter-metres, velocity in half-metres/sec."""
 from itertools import product
 from hashlib import sha256
-from jcs import canonicalize_bytes as encode
+from numeric_domain import encode
 
 def digest(x):
     return sha256(encode(x)).hexdigest()
