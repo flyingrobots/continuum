@@ -5,7 +5,7 @@ status: proposed
 
 # Observer-relative equivalence (proposed)
 
-> **Status: proposed — a comparison contract for review, not an implemented one.** Nothing on this page is in `schemas/`, and no runtime or native Axio profile implements it. The experiment behind it is synthetic. The four terms it depends on are in the [glossary](../reference/glossary.md#observation-and-equivalence).
+> **Status: proposed — a comparison contract for review, not an implemented one.** Nothing on this page is in `schemas/`, and no runtime or native Axio profile implements it. The owner decided four questions about it on 2026-12-23; they are [listed below](#owner-decisions-of-2026-12-23). The experiment behind it is synthetic. The four terms it depends on are in the [glossary](../reference/glossary.md#observation-and-equivalence).
 
 This page answers one question: what must a claim that two histories are equivalent say before anyone can check it? It is for maintainers of sibling runtimes, for tools that compare histories, and for reviewers of such claims.
 
@@ -17,7 +17,9 @@ Luna says the ball reached 40 metres. James asks which path it took. Pip asks ho
 
 The [full reference](../../README_FULL.md#core-ideas-in-simple-terms) describes an observer through basis, aperture, budget and law. This proposal adds an optional comparison claim to that boundary. It does not prescribe how a runtime stores history or change an existing wire format.
 
-**Decision requested.** Require every equivalence claim to identify the readings compared, the contract that produced them and the scope of the evidence. Keep execution identity, observational agreement and authorization independent.
+**Decided by the owner, 2026-12-23.** Every equivalence claim binds the readings compared, the optic that produced them, the version of that optic and the scope of the evidence. A claim that lacks one of these is incomplete.
+
+Keep execution identity, observational agreement and authorization independent.
 
 ## Separate testimony from perception
 
@@ -53,14 +55,35 @@ An evaluator must decide global distinguishability and individual identifiabilit
 
 | Required binding | Purpose |
 | --- | --- |
+| Readings | Identify the readings compared, with a reading commitment for each history. |
 | Subject and scope | Identify lineage, worldline, basis, interval, endpoint convention and the specific inventory or pair. |
 | Optic identity and version | Pin observable fields, aperture, law, context, units, time alignment, precision, budget and treatment of missing samples. |
 | Authorization | Establish permission to compute and separately permission to disclose the result. Never publish bearer credentials. |
-| Projection | Define canonical typed readings or an explicitly reviewed translation from each runtime. |
-| Evidence | Bind the input inventory, per-history reading commitments, evaluator policy and provenance. |
+| Projection | Define canonical typed readings or an explicitly reviewed translation from each runtime. For a plural reading, declare its [collection semantics](#comparing-plural-readings). |
+| Evidence | Bind the input inventory, evaluator policy and provenance. |
 | Result | State equivalent, distinguishable or withheld with authorized reasons. For distinguishable pairs retain a separating observation when disclosure permits. |
 
 Compare across different runtimes only through a common contract. A runtime incapable of supplying an agreed sample must withhold unless the contract explicitly defines interpolation. Pin clock conversion and endpoint inclusion. If quantization is needed, use a canonical bucket rule: pairwise "within epsilon" can fail transitivity. Distinguish absent values from observations that were never authorized.
+
+## Comparing plural readings
+
+A runtime can return several observations for one reading. Plurality alone does not say how to compare them. They may be ordered or not, duplicates may matter or not, and they may be independent observations, exclusive possibilities or conflicting testimony.
+
+**Decided by the owner, 2026-12-23.** A plural comparison requires declared collection semantics: ordering, multiplicity, identity and the treatment of alternatives, where each applies. The owner listed these modes as the minimum to define:
+
+| Mode | Two plural readings are equivalent when they have |
+| --- | --- |
+| Sequence | the same elements in the same order |
+| Set | the same distinct elements |
+| Multiset | the same elements with the same multiplicities |
+| Keyed | equivalent values under corresponding identities |
+| Alternatives | equivalent admissible possibilities under declared semantics |
+
+These names describe comparisons in this proposal. They are not schema values.
+
+Conflicting readings keep their disagreement and their provenance, whatever the mode. Comparing two plural readings as equal does not choose a winner among their elements, and it does not replace the plural outcome that was published.
+
+When the applicable semantics are not available, the comparison is withheld. A canonical encoding does not supply them: encoded as an array, an undeclared collection would be compared as a sequence without anyone having decided that.
 
 ## How optics compose
 
@@ -75,6 +98,8 @@ A joint authorized reading groups by the tuple of its readings, taken from the s
 This is a product of optics: parallel observation, side by side. Sequential composition, in which one optic reads the output of another, is a different operation and a separate experiment.
 
 A joint projection may therefore disclose more than each party may learn alone. **Observation authority is compositional. Privacy guarantees may not be.** Before a disclosure, consider what an observer can derive by combining it with everything they already know. Scope joint disclosure to an explicit purpose, basis and observer set, and count the readings already disclosed.
+
+**Decided by the owner, 2026-12-23.** The observer API contract gains a joint disclosure rule: that each reading may be disclosed does not establish that the combined reading may be. The combination needs its own decision. Authority to make each observation is a separate matter and does not answer it.
 
 Being able to distinguish histories is not a reading. A collective learns which history occurred only by obtaining its readings.
 
@@ -173,23 +198,35 @@ First publish the read-only profile as an experimental Continuum proposal. Requi
 
 Some existing text already supports the proposal. [Observer collapse is not canonical collapse](../invariants/CONTINUUM.md) is the same rule as the last sentence above, and [policy identity must be explicit](../invariants/CONTINUUM.md#14-policy-identity-publication-invariant) matches receipt binding.
 
-In other places the texts differ. None of these is settled by this page.
+In other places the texts differ. The last column says what is settled and what is not.
 
 | Topic | Existing text | This proposal | State |
 | --- | --- | --- | --- |
 | Meaning of "optic" | [The category note](../continuum-categories.tex) defines an optic as projection, focus boundary, rewrite, witness and reintegration, and warns against equating it with its projection. | Uses only the read side. | Resolved in the glossary: the optic is the whole; equivalence uses its projection. |
-| What is compared | [The overview](../OVERVIEW.md#7-the-witness-ladder) says witness equivalence is purpose-indexed, not raw byte equality. | Compares histories under an optic, by equality of canonical readings. | Different operands. Both reject unqualified sameness. Whether a purpose is always expressible as an optic is open. |
+| What is compared | [The overview](../OVERVIEW.md#7-the-witness-ladder) says witness equivalence is purpose-indexed, not raw byte equality. | Compares histories under an optic, by equality of canonical readings. | Different operands. Both reject unqualified sameness. Not settled: decision 1 speaks of every equivalence claim, but a purpose-indexed claim names a purpose and no optic. This page applies the decision to claims about histories and their readings. |
 | "Refinement" | The category note orders contracts, and the witness ladder orders witness cores and receipt shells ([design record](../design/0013-witness-refinement-and-equivalence/README.md)). In each, the refined side preserves more. | Orders optics by what they can distinguish. | Same direction, different objects. Always say which. |
 | "Witness" | The authored noun is the semantic residue of a receipt. | The draft and the lab files call a party who states a fact a witness. | This page says testimony and contributor instead. |
 | "Receipt" | The authored noun wraps one realized rewrite. | An Axio receipt records a policy decision. | Qualify as an Axio receipt. |
-| "Withheld" | A refusal is an `Obstruction`, and an observation can also be plural or conflicting. | Withheld is a comparison result, not an observation outcome. | It should carry the obstruction that caused it. How a plural reading is compared is open. |
-| `STATE_EQUIVALENT_DIFFERENT_WITNESS` | The [runtime-boundary family](../../schemas/continuum-runtime-boundary-family.graphql) publishes this import posture without naming an optic. | Such a claim is incomplete. | A real conflict. The schema is unchanged. |
+| "Withheld" | A refusal is an `Obstruction`, and an observation can also be plural or conflicting. | Withheld is a comparison result, not an observation outcome. | It should carry the obstruction that caused it. |
+| Plural readings | `PluralObservation` in the [observer API contract](observer-api-contract.md#readings-and-observation-outcomes) holds an array and a plurality report, and declares no order, multiplicity or identity. [Plural outcomes](../invariants/CONTINUUM.md#12-shared-admission-outcome-invariant) may not become an apparent winner or a list without basis or participants. | Requires declared collection semantics. | Decided. Until the contract can declare them, comparing two plural observations is withheld. |
+| `STATE_EQUIVALENT_DIFFERENT_WITNESS` | The [runtime-boundary family](../../schemas/continuum-runtime-boundary-family.graphql) publishes this import posture without naming an optic. | The posture requires an explicit optic and is incomplete without one. | Decided. The schema cannot express it yet and is unchanged here. |
 | Observer fields | `ObserverPlan` has aperture, basis and state kind, but no budget, law or version field. | Requires all of them to be pinned. | The authored family cannot carry the full contract today. |
-| Disclosure rules | The [observer API contract](observer-api-contract.md#revelation-posture) limits posture and aperture for each reading, while `observeMany` returns several at one coordinate. | Joint readings can disclose more than each alone. | A gap: no rule covers the combination, or what a refusal reveals. |
+| Disclosure rules | The [observer API contract](observer-api-contract.md#revelation-posture) limits posture and aperture for each reading, while `observeMany` returns several at one coordinate. | Joint readings can disclose more than each alone. | Decided for the combination: it needs its own eligibility. The contract does not say so yet. What a refusal reveals has no rule. |
 
-## Decisions still open
+## Owner decisions of 2026-12-23
 
-1. Whether every equivalence claim must identify readings, contract and scope, as requested above.
-2. Whether `STATE_EQUIVALENT_DIFFERENT_WITNESS` should name its optic or be renamed.
-3. Whether the observer API contract should gain a rule for joint disclosure.
-4. How to compare a plural reading.
+The owner, James Ross, answered the four questions this page had left open.
+
+1. Every equivalence claim binds the readings, optic, version and scope.
+2. `STATE_EQUIVALENT_DIFFERENT_WITNESS` requires an explicit optic. An unqualified posture is incomplete.
+3. The observer API contract gains a joint disclosure rule. Individual disclosure eligibility does not establish eligibility of the combined reading.
+4. Plural comparison requires declared collection semantics, including ordering, multiplicity, identity and treatment of alternatives where applicable. Conflicts and provenance are preserved. The comparison is withheld when the applicable semantics are unavailable.
+
+## Follow-up work
+
+The decisions need changes in files this proposal does not touch. Until each is made, the existing text stands as written.
+
+- **Runtime-boundary family.** `ImportOutcome` carries the posture as a bare `ImportNoveltyPosture` value, so it needs a way to name the optic, its version, the readings and the scope whenever the posture is `STATE_EQUIVALENT_DIFFERENT_WITNESS`. No authored family has an interchange form for the identity of an optic. [Bearing](../BEARING.md#optic-admission-coordination) holds back shared protocol contracts for optic admission until the path is proven in the owning repositories, so whether that restraint covers this identity must be settled first.
+- **Observer API contract, joint disclosure.** Add the rule to its minimum laws. `observeMany` returns one outcome for each reading and has no outcome for the group, so it cannot yet report that every reading is eligible and the combination is not.
+- **Observer API contract, plural readings.** Let a reading declare its collection semantics.
+- **Observer plan.** `ObserverPlan` has no field for budget, law or version, so a claim cannot obtain all its bindings from it.
