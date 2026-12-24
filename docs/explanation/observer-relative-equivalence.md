@@ -17,7 +17,15 @@ Luna says the ball reached 40 metres. James asks which path it took. Pip asks ho
 
 The [full reference](../../README_FULL.md#core-ideas-in-simple-terms) describes an observer through basis, aperture, budget and law. This proposal adds an optional comparison claim to that boundary. It does not prescribe how a runtime stores history or change an existing wire format.
 
-**Decided by the owner, 2026-12-23.** Every equivalence claim binds the readings compared, the optic that produced them, the version of that optic and the scope of the evidence. A claim that lacks one of these is incomplete.
+**Decided by the owner, 2026-12-23.** Every equivalence claim about histories and their readings binds the readings compared, the optic that produced them, the version of that optic and the scope of the comparison. A claim that lacks one of these is incomplete.
+
+The decision does not reach other kinds of equivalence, which answer other questions and need other qualifications:
+
+| Question | Required qualification |
+| --- | --- |
+| Do these histories appear equivalent? | Under which optic? |
+| Are these witnesses interchangeable? | For which purpose and at which layer? |
+| Do these executions behave equivalently? | Under which inputs and observation contract? |
 
 Keep execution identity, observational agreement and authorization independent.
 
@@ -203,7 +211,7 @@ In other places the texts differ. The last column says what is settled and what 
 | Topic | Existing text | This proposal | State |
 | --- | --- | --- | --- |
 | Meaning of "optic" | [The category note](../continuum-categories.tex) defines an optic as projection, focus boundary, rewrite, witness and reintegration, and warns against equating it with its projection. | Uses only the read side. | Resolved in the glossary: the optic is the whole; equivalence uses its projection. |
-| What is compared | [The overview](../OVERVIEW.md#7-the-witness-ladder) says witness equivalence is purpose-indexed, not raw byte equality. | Compares histories under an optic, by equality of canonical readings. | Different operands. Both reject unqualified sameness. Not settled: decision 1 speaks of every equivalence claim, but a purpose-indexed claim names a purpose and no optic. This page applies the decision to claims about histories and their readings. |
+| What is compared | [The overview](../OVERVIEW.md#7-the-witness-ladder) says witness equivalence is purpose-indexed, not raw byte equality. | Compares histories under an optic, by equality of canonical readings. | Decided: both stand. Witness equivalence keeps its own qualification, by purpose and layer ([design record](../design/0013-witness-refinement-and-equivalence/README.md)). How it relates to optics is open research. |
 | "Refinement" | The category note orders contracts, and the witness ladder orders witness cores and receipt shells ([design record](../design/0013-witness-refinement-and-equivalence/README.md)). In each, the refined side preserves more. | Orders optics by what they can distinguish. | Same direction, different objects. Always say which. |
 | "Witness" | The authored noun is the semantic residue of a receipt. | The draft and the lab files call a party who states a fact a witness. | This page says testimony and contributor instead. |
 | "Receipt" | The authored noun wraps one realized rewrite. | An Axio receipt records a policy decision. | Qualify as an Axio receipt. |
@@ -217,7 +225,7 @@ In other places the texts differ. The last column says what is settled and what 
 
 The owner, James Ross, answered the four questions this page had left open.
 
-1. Every equivalence claim binds the readings, optic, version and scope.
+1. Every equivalence claim about histories and their readings binds the readings, optic, version and comparison scope. The existing witness equivalence, indexed by purpose and layer, is preserved. Its relationship to optics remains open research.
 2. `STATE_EQUIVALENT_DIFFERENT_WITNESS` requires an explicit optic. An unqualified posture is incomplete.
 3. The observer API contract gains a joint disclosure rule. Individual disclosure eligibility does not establish eligibility of the combined reading.
 4. Plural comparison requires declared collection semantics, including ordering, multiplicity, identity and treatment of alternatives where applicable. Conflicts and provenance are preserved. The comparison is withheld when the applicable semantics are unavailable.
