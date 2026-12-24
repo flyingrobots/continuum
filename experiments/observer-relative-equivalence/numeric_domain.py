@@ -10,12 +10,15 @@ import jcs
 # The smallest and the largest integer the complete lab encodes or evaluates.
 MIN, MAX = -1, 36864
 
+class OutsideDomain(ValueError):
+    """A number that this lab must not hand to Axio's files."""
+
 def checked(value):
     """Return the value, or raise if it holds a float or an integer outside the domain."""
     if isinstance(value, float):
-        raise ValueError(f'{value!r}: the lab uses integers only')
+        raise OutsideDomain(f'{value!r}: the lab uses integers only')
     if isinstance(value, int) and not isinstance(value, bool) and not MIN <= value <= MAX:
-        raise ValueError(f'{value} is outside the numeric domain [{MIN}, {MAX}]')
+        raise OutsideDomain(f'{value} is outside the numeric domain [{MIN}, {MAX}]')
     if isinstance(value, dict):
         for item in value.values():
             checked(item)
@@ -32,15 +35,22 @@ def evaluate(document):
     return evaluator.evaluate_document(checked(document))
 
 if __name__ == '__main__':
-    encode([MIN, MAX, True, None, 'text'])
-    grant = dict(schema='axio.m0.2.input/1', grant=dict(last_tick=10**21))
-    for enter, bad in [(encode, MIN - 1), (encode, MAX + 1), (encode, [[2**53 + 1]]),
-                       (encode, {'x': 1.0}), (evaluate, grant)]:
-        try:
-            enter(bad)
-        except ValueError as refusal:
-            if 'domain' not in str(refusal) and 'integers only' not in str(refusal):
-                raise
-        else:
-            raise SystemExit(f'{enter.__name__} accepted {bad!r}')
+    import evaluator
+    reached = []
+    jcs.canonicalize_bytes = evaluator.evaluate_document = reached.append
+    allowed = [MIN, MAX, True, None, 'text']
+    encode(allowed)
+    evaluate(allowed)
+    if reached != [allowed, allowed]:
+        raise SystemExit('A value inside the domain did not reach Axio')
+    for enter in (encode, evaluate):
+        for bad in (MIN - 1, MAX + 1, [[2**53 + 1]], {'grant': {'last_tick': 10**21}}, {'x': 1.0}):
+            try:
+                enter(bad)
+            except OutsideDomain:
+                pass
+            else:
+                raise SystemExit(f'{enter.__name__} accepted {bad!r}')
+    if len(reached) != 2:
+        raise SystemExit('A refused value reached Axio')
     print(f'Integers outside [{MIN}, {MAX}] and all floats are refused before Axio sees them')
