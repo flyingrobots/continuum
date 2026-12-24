@@ -1,0 +1,8 @@
+# Bulk evidence is rebuilt by verify.py and pinned in manifest.sha256.
+__pycache__/
+/runs/*
+!/runs/results.csv
+/decisions/*
+!/decisions/results.csv
+/evidence/
+/all-truths.json

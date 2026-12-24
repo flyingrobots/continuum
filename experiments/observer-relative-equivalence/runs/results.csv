@@ -1,0 +1,39 @@
+mask,candidates,semantic_classes,axio,witnesses
+00,36,18,multiple,
+01,12,6,multiple,James
+02,12,6,multiple,Fable
+03,4,2,multiple,James + Fable
+04,18,9,multiple,Astra
+05,6,3,multiple,James + Astra
+06,6,3,multiple,Fable + Astra
+07,2,1,semantic-only,James + Fable + Astra
+08,18,18,multiple,Pip
+09,6,6,multiple,James + Pip
+10,6,6,multiple,Fable + Pip
+11,2,2,multiple,James + Fable + Pip
+12,9,9,multiple,Astra + Pip
+13,3,3,multiple,James + Astra + Pip
+14,3,3,multiple,Fable + Astra + Pip
+15,1,1,exact,James + Fable + Astra + Pip
+16,6,3,multiple,Luna
+17,2,1,semantic-only,James + Luna
+18,2,1,semantic-only,Fable + Luna
+19,2,1,semantic-only,James + Fable + Luna
+20,6,3,multiple,Astra + Luna
+21,2,1,semantic-only,James + Astra + Luna
+22,2,1,semantic-only,Fable + Astra + Luna
+23,2,1,semantic-only,James + Fable + Astra + Luna
+24,3,3,multiple,Pip + Luna
+25,1,1,exact,James + Pip + Luna
+26,1,1,exact,Fable + Pip + Luna
+27,1,1,exact,James + Fable + Pip + Luna
+28,3,3,multiple,Astra + Pip + Luna
+29,1,1,exact,James + Astra + Pip + Luna
+30,1,1,exact,Fable + Astra + Pip + Luna
+31,1,1,exact,James + Fable + Astra + Pip + Luna
+impossible,0,0,inconsistent,control
+omit,35,18,withheld,control
+duplicate,37,18,withheld,control
+false-sample,36,19,withheld,control
+wrong-view,36,18,withheld,control
+missing-observation,36,18,withheld,control

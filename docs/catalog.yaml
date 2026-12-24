@@ -222,6 +222,15 @@ pages:
     audiences: [maintainer, agent, app-author]
     intents: [understand-the-model, conform-to-family]
     related: [protocol-profiles, schema-runtime-boundary, contract-family-registry]
+  - id: observer-relative-equivalence
+    title: Observer-relative equivalence (proposed)
+    type: explanation
+    capability: ontology
+    status: proposed
+    path: explanation/observer-relative-equivalence.md
+    audiences: [maintainer, agent]
+    intents: [understand-the-model]
+    related: [glossary, observer-api-contract, invariants-continuum]
 
   # --- invariants ---
   - id: invariants-continuum

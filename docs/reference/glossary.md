@@ -40,6 +40,23 @@ section.
 | `ContinuumRuntime` | Any sibling implementation that can publish, admit, observe, export, and import witnessed causal history per Continuum families and admission laws. | Treating Echo and `git-warp` as hot/cold halves of one privileged machine. |
 | `RuntimePosture` | Deployment characteristics (latency, durability, hosting, archival, browser placement, offline support). | Treating posture as protocol ontology or assigning fixed roles. |
 
+## Observation and equivalence
+
+**Equivalence is a relation between histories under an optic.** An unqualified
+claim that two histories are equivalent is incomplete. The optic is part of the
+proposition itself.
+
+[`Reading`](#core-temporal-vocabulary) is defined above. These entries introduce
+no schema types. The contract for exchanging such claims is still
+[proposed](../explanation/observer-relative-equivalence.md).
+
+| Term | Correct use | Common mistake |
+| --- | --- | --- |
+| `Optic` | The lawful envelope around a projection: projection, focus boundary, local rewrite, witness and reintegration. Its read side, the projection under a fixed basis, aperture, budget and law, yields a reading. | Equating the optic with its projection, or inferring what may be written from what is read. |
+| Equivalent under an optic | Two histories whose canonical readings under one identified and versioned optic are equal, within a stated scope. | Saying "same history", or counting two refused or unavailable readings as equal. |
+| Refinement (of optics) | A finer optic refines a coarser one when equal fine readings imply equal coarse readings across a declared domain. | Using "refinement" without saying whether optics, contracts, witness cores or receipt shells are ordered. |
+| Joint reading | The tuple of several optics' readings of the same history on the same basis; it can single out one history among the declared candidates when no single optic does. Two histories that every one of the optics reads alike stay indistinguishable. | Assuming that readings approved one by one are harmless together, or confusing it with feeding one optic's output into another. |
+
 ## Authored shared nouns
 
 These nouns exist as authored types today. The authored home is the GraphQL
@@ -295,6 +312,9 @@ Keep these concepts distinct:
 - settlement result ≠ full reintegration detail
 - translated substrate evidence ≠ native Continuum witness
 - witness ≠ receipt
+- equivalent under an optic ≠ the same history
+- equivalent readings ≠ permission to write, restore or discard
+- every candidate distinguishable ≠ the realized history identified
 - runtime ≠ environment
 - `ContinuumRuntime` implementation ≠ demonstrated support for an application's operation packages
 - target profile ≠ target provider ≠ runtime implementation
