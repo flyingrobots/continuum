@@ -6,7 +6,7 @@
 The manifest pins replay. It is not an oracle: each step compares its own results
 with closed-form values and fails before the manifest is consulted.
 """
-import re
+import ast
 import shutil
 import subprocess
 import sys
@@ -32,9 +32,45 @@ AXIO = {
     'evaluator.py': 'a3df167894fecb239fc970cfacd2ef2d4e0268b37a9da9aee12c2a63013b6001',
     'jcs.py': 'b7680f57e0b099556c4562326e88f941058edfc92cb0127b17d9e0e1274e1ff8',
 }
+# Names that reach Axio's encoder or evaluator without numeric_domain.py.
+UNGUARDED = {'jcs', 'evaluate_document'}
+BYPASSES = [
+    'import jcs', 'import json, jcs', 'import jcs as j', 'from jcs import canonicalize_bytes',
+    'import evaluator; evaluator.jcs.canonicalize_bytes(36865)',
+    'import evaluator as e\nf = e.evaluate_document', 'from evaluator import jcs',
+    'from evaluator import evaluate_document as f', 'from evaluator import *',
+    'if True:\n    def f():\n        import json, jcs',
+]
+GUARDED = [
+    'from numeric_domain import encode, evaluate', 'import evaluator; evaluator.__file__',
+    '# import jcs', 'text = "evaluate_document"',
+]
 
 def sha(path):
     return sha256(path.read_bytes()).hexdigest()
+
+def goes_around(source):
+    """Whether a script names Axio's encoder or evaluator itself. It reads the
+    script and does not run it, so getattr or importlib would escape it."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names = {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names = {node.module, *(alias.name for alias in node.names)}
+            if node.module == 'evaluator' and '*' in names:
+                return True
+        elif isinstance(node, ast.Attribute):
+            names = {node.attr}
+        else:
+            continue
+        if names & UNGUARDED:
+            return True
+    return False
+
+def check_the_check():
+    wrong = [s for s in BYPASSES if not goes_around(s)] + [s for s in GUARDED if goes_around(s)]
+    if wrong:
+        sys.exit(f'goes_around judges these wrongly: {wrong}')
 
 def rebuild(work):
     inputs = [*HERE.glob('*.py'), HERE / 'trial.json']
@@ -48,11 +84,12 @@ def rebuild(work):
             if p.is_file() and p.relative_to(work).as_posix() not in names}
 
 def main():
+    check_the_check()
     problems = [f'{n}: not the pinned Axio file' for n, d in AXIO.items() if sha(HERE / n) != d]
     for path in HERE.glob('*.py'):
         # Every value must pass numeric_domain.py on its way to Axio's files.
-        if path.name not in {*AXIO, 'numeric_domain.py', 'verify.py'} and re.search(
-                r'evaluate_document|(import|from) jcs', path.read_text(encoding='utf-8')):
+        if path.name not in {*AXIO, 'numeric_domain.py', 'verify.py'} and goes_around(
+                path.read_text(encoding='utf-8')):
             problems.append(f'{path.name}: reaches Axio without numeric_domain.py')
     manifest = HERE / 'manifest.sha256'
     with tempfile.TemporaryDirectory() as d:
