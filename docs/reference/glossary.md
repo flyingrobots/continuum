@@ -55,7 +55,7 @@ no schema types. The contract for exchanging such claims is still
 | `Optic` | The lawful envelope around a projection: projection, focus boundary, local rewrite, witness and reintegration. Its read side, the projection under a fixed basis, aperture, budget and law, yields a reading. | Equating the optic with its projection, or inferring what may be written from what is read. |
 | Equivalent under an optic | Two histories whose canonical readings under one identified and versioned optic are equal, within a stated scope. | Saying "same history", or counting two refused or unavailable readings as equal. |
 | Refinement (of optics) | A finer optic refines a coarser one when equal fine readings imply equal coarse readings across a declared domain. | Using "refinement" without saying whether optics, contracts, witness cores or receipt shells are ordered. |
-| Joint reading | The tuple of several optics' readings of the same history on the same basis; it can tell apart histories that no single one of them can. | Assuming that readings approved one by one are harmless together, or confusing it with feeding one optic's output into another. |
+| Joint reading | The tuple of several optics' readings of the same history on the same basis; it can single out one history among the declared candidates when no single optic does. Two histories that every one of the optics reads alike stay indistinguishable. | Assuming that readings approved one by one are harmless together, or confusing it with feeding one optic's output into another. |
 
 ## Authored shared nouns
 
