@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added [versioned protocol fixtures and a report checker](docs/reference/protocol-fixtures.md)
+  for occurrence identity, retries, conflicting deliveries, receiving worldlines
+  and protected-strand authority (continuum#81).
 - Added the proposed observer-relative equivalence contract
   (`docs/explanation/observer-relative-equivalence.md`), the glossary terms it
   rests on (optic, equivalent under an optic, refinement of optics, joint

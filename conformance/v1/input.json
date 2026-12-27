@@ -1,0 +1,196 @@
+{
+  "version": "continuum.protocol-fixtures/1",
+  "intent": {
+    "kind": "intent",
+    "optic": {
+      "domain": "xyph.quest",
+      "name": "recordComment",
+      "lawpack": {
+        "domain": "xyph",
+        "name": "xyph.quest",
+        "semanticDigest": "sha256:c0b08d4c8199a99a651b452dbb46730db6a7d26f64b62e0b000a55651309829c"
+      }
+    },
+    "site": {
+      "kind": "quest-comment"
+    },
+    "footprint": {
+      "kind": "comment-footprint"
+    },
+    "support": {
+      "kind": "comment-support"
+    },
+    "admission": {
+      "kind": "comment-admission"
+    }
+  },
+  "claims": {
+    "first": {
+      "issuer": {
+        "kind": "client",
+        "id": "client:local"
+      },
+      "localId": "client-act:1",
+      "args": {
+        "questId": "quest:1",
+        "body": "LGTM"
+      }
+    },
+    "changed": {
+      "issuer": {
+        "kind": "client",
+        "id": "client:local"
+      },
+      "localId": "client-act:1",
+      "args": {
+        "questId": "quest:1",
+        "body": "Actually, no"
+      }
+    },
+    "next": {
+      "issuer": {
+        "kind": "client",
+        "id": "client:local"
+      },
+      "localId": "client-act:2",
+      "args": {
+        "questId": "quest:1",
+        "body": "LGTM"
+      }
+    },
+    "peer": {
+      "issuer": {
+        "kind": "client",
+        "id": "client:peer"
+      },
+      "localId": "client-act:1",
+      "args": {
+        "questId": "quest:1",
+        "body": "LGTM"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "identity",
+      "family": "occurred-intent",
+      "action": "identify",
+      "sourceBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "receivingBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "steps": [
+        "first",
+        "changed",
+        "next",
+        "peer"
+      ]
+    },
+    {
+      "id": "duplicate",
+      "family": "occurred-intent",
+      "action": "deliver",
+      "sourceBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "receivingBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "steps": [
+        "first",
+        "first"
+      ]
+    },
+    {
+      "id": "rebound",
+      "family": "occurred-intent",
+      "action": "deliver",
+      "sourceBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "receivingBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "steps": [
+        "first",
+        "changed",
+        "first"
+      ]
+    },
+    {
+      "id": "wrong-worldline",
+      "family": "occurred-intent",
+      "action": "deliver",
+      "sourceBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "receivingBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "target": "other",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "steps": [
+        "first"
+      ]
+    },
+    {
+      "id": "unauthorized",
+      "family": "occurred-intent",
+      "action": "deliver",
+      "sourceBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "receivingBasis": {
+        "worldline": "main",
+        "frontier": "root"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "bob",
+        "delegated": false
+      },
+      "steps": [
+        "first"
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ For how this documentation is organized and the rules it follows, see the
 ## Conform a repo to Continuum (sibling maintainers)
 
 - [Contract Family Registry](contract-family-registry.md) — authored homes, shared nouns, current evidence, and the open cut per family.
+- [Cross-runtime protocol fixtures](reference/protocol-fixtures.md) define the inputs and report format for comparing delivery decisions.
 - [Publish runtime evidence that closes a contract-family gap](how-to/publish-runtime-evidence-for-a-contract-family.md).
 - [Shared Noun Ownership Map](reference/ownership-map.md) — who owns the semantics, authored home, runtime truth, and product surface of each shared noun.
 - [Continuum invariants](invariants/CONTINUUM.md) — rules the stack must not violate.

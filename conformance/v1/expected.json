@@ -1,0 +1,60 @@
+{
+  "version": "continuum.protocol-fixtures/1",
+  "scenarios": [
+    {
+      "id": "identity",
+      "steps": [
+        [{
+          "occurrenceKeyDigest": "sha256:7810e7350c50a70842c04cfa5dd6fbfb7dde64982510cf9deebd9b3ae97d8e80",
+          "appliedDigest": "sha256:029177e3368fcdb8440f058606233e3b0e59d2e47b9b460eb669b397853e0074",
+          "occurredDigest": "sha256:25802eed83a6cf462b34a1322a4a276579d3c2d6c5c33510faebeedb9215a0a3"
+        }],
+        [{
+          "occurrenceKeyDigest": "sha256:7810e7350c50a70842c04cfa5dd6fbfb7dde64982510cf9deebd9b3ae97d8e80",
+          "appliedDigest": "sha256:4b27b289a736b4351423317a1ef0fd1028ab2e9fb15bacd3352f6c23ebf319ab",
+          "occurredDigest": "sha256:4a10a230e707f70339f0abc59cd5c3ba513bf2c62b91d5c01d6947d032dc85dd"
+        }],
+        [{
+          "occurrenceKeyDigest": "sha256:31337827a23e95bce4e676f48c2e74f672e567bd43074b1c90d6cea0f63e6bb6",
+          "appliedDigest": "sha256:029177e3368fcdb8440f058606233e3b0e59d2e47b9b460eb669b397853e0074",
+          "occurredDigest": "sha256:901c8b4a993e1e739fb54c01a95afc350fc81b7b0d56c07430ee1046e5f5554f"
+        }],
+        [{
+          "occurrenceKeyDigest": "sha256:21b6a2d1fe3e7ebecbcc1d4ccd9d3448f41b3bae71ee27ce013fae533abd3179",
+          "appliedDigest": "sha256:029177e3368fcdb8440f058606233e3b0e59d2e47b9b460eb669b397853e0074",
+          "occurredDigest": "sha256:4cb4ddb906e7258711b602e4371fb7c36adbf02576d0300a3a0a405ee1349ef5"
+        }]
+      ]
+    },
+    {
+      "id": "duplicate",
+      "steps": [
+        [{ "outcome": "accepted", "decisionStep": 1, "effects": ["main"], "attributed": ["main"] }],
+        [{ "outcome": "accepted", "decisionStep": 1, "effects": [], "attributed": ["main"] }]
+      ]
+    },
+    {
+      "id": "rebound",
+      "steps": [
+        [{ "outcome": "accepted", "decisionStep": 1, "effects": ["main"], "attributed": ["main"] }],
+        [
+          { "outcome": "conflict", "reason": "occurrence-conflict", "effects": [], "attributed": [] },
+          { "outcome": "obstruction", "reason": "occurrence-conflict", "effects": [], "attributed": [] }
+        ],
+        [{ "outcome": "accepted", "decisionStep": 1, "effects": [], "attributed": ["main"] }]
+      ]
+    },
+    {
+      "id": "wrong-worldline",
+      "steps": [
+        [{ "outcome": "obstruction", "reason": "wrong-worldline", "effects": [], "attributed": [] }]
+      ]
+    },
+    {
+      "id": "unauthorized",
+      "steps": [
+        [{ "outcome": "obstruction", "reason": "missing-authority", "effects": [], "attributed": [] }]
+      ]
+    }
+  ]
+}
