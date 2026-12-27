@@ -104,6 +104,7 @@ family; per-noun evidence and compatibility status are in the
 | `ContinuumEvidenceStatus` | Union separating `ContinuumNativeEvidence` from `TranslatedSubstrateEvidence`. |
 | `WitnessedSuffixShell` | Compact source-suffix evidence; not a patch list. |
 | `CausalSuffixBundle` | The transport/import question; not a materialized state snapshot. |
+| `TransportEvidence` | [Comparison before import](../invariants/transport.md) yields a `TransportedFamily` or a `TransportObstruction`. |
 | `ImportOutcome` | A distributed suffix-admission result wrapping novelty posture. |
 
 ## WARPSpace composition

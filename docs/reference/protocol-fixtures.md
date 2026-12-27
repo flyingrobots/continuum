@@ -12,12 +12,14 @@ sharing a runtime. For example, a retry can return the original acceptance on
 `main` while adding **zero** effects. Matching only the word “accepted” would
 miss a second write.
 
-Continuum supplies [the inputs](../../conformance/v1/input.json),
+For v1, Continuum supplies [the inputs](../../conformance/v1/input.json),
 [the answer key](../../conformance/v1/expected.json) and
 [a report checker](../../conformance/v1/check.mjs). Each runtime owns its
 adapter. The fixtures exercise the [observer occurrence law](../explanation/observer-api-contract.md#intents-occurrences-and-admission).
 They establish no runtime or interoperability claim in the
 [contract registry](../contract-family-registry.md#runtime-boundary-noun-matrix).
+
+[Version 2 transport](#version-2-transport) checks comparable bases before import.
 
 ## Runner contract
 
@@ -121,3 +123,62 @@ It accepts either a conflict or a typed obstruction for that step. The last
 delivery must still recover the first decision. The `wrong-worldline` and
 `unauthorized` cases require typed obstruction with no effect or attribution.
 No case compares log bytes, private identifiers or storage layouts.
+
+## Version 2 transport
+
+The [transport input](../../conformance/v2/input.json) uses
+`continuum.protocol-fixtures/2`. This separate suite adds comparison evidence
+and measures introduction independently of admission. Keep running v1 for
+its identity and delivery cases. Both suites use the runner and report
+envelopes above. Run the following illustrative command with a transport
+adapter and check the adapter exit status first.
+
+```sh
+fixture-runner < conformance/v2/input.json > transport.json &&
+  node conformance/v2/check.mjs < transport.json
+```
+
+The [transport answer key](../../conformance/v2/expected.json) uses the same
+whole-step alternatives as v1. For `action: transport`, apply the
+[transport invariant](../invariants/transport.md) before ordinary admission.
+Keep the v1 declaration, claim binding and sender policy. In these cases
+the same policy also governs access to comparison evidence. Each delivery
+offers one family containing the named claim.
+
+### Set up the comparison
+
+Set up independent source and receiving runtimes or isolated contexts.
+Each basis adds a `runtime` handle. The sender at `origin/s1` offers an
+act to `main/r2`. Create a source path from `s0` to `s1` and a receiver
+path from `r0` to `r2` where the anchors exist. Intermediate changes are
+independent of the comment. Bind these labels to real history references
+in the adapter trace.
+
+- `comparison` supplies anchor handles and commit identities. Realize
+  `shared` with a common ancestor. For `unrelated`, use disjoint histories
+  with no correspondence. A null receiving anchor and commit mean the
+  required ancestry evidence is unavailable. Supply no alternate mapping.
+- `maxClaims` bounds the family size. All other limits suffice. A zero
+  limit prevents comparison of even one claim.
+- In `duplicate-transport`, redeliver the identical family to its original
+  receiving basis after the first admission. Retain all state, including
+  decisions and effects, between steps.
+
+### Report the observations
+
+Record `witness.sourceAnchor` and `witness.receivingAnchor` from the evidence
+for each step, using `null` for an unavailable anchor. The public fixture
+handles are visible even when access to the underlying claim is denied.
+Retain the actual refusal or mapping witness in the trace. Normalize the
+schema reason to lowercase with hyphens. Missing or incompatible basis,
+resource limits and denied authority all require `obstruction`.
+
+Report `introductions` as one claim handle per newly introduced family in
+this single-claim suite, preserving repetitions. Report `effects` and
+`attributed` as in v1. A refusal leaves all three arrays empty.
+
+On success, report the actual normalized receiving basis as `normalizedAt`.
+Use the one-based first step with the same verified transport identity for
+`transportStep`. Independently obtain `decisionStep` from admission. Derive
+neither value from equal inputs. On retry both remain 1, attribution stays
+on `main`, and both `introductions` and `effects` are empty.

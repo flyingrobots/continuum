@@ -1,0 +1,54 @@
+{
+  "version": "continuum.protocol-fixtures/2",
+  "scenarios": [
+    {
+      "id": "missing-basis",
+      "steps": [[{
+        "outcome": "obstruction", "reason": "missing-basis",
+        "witness": { "sourceAnchor": "s0", "receivingAnchor": null },
+        "introductions": [], "effects": [], "attributed": []
+      }]]
+    },
+    {
+      "id": "incompatible-basis",
+      "steps": [[{
+        "outcome": "obstruction", "reason": "incompatible-basis",
+        "witness": { "sourceAnchor": "s0", "receivingAnchor": "r0" },
+        "introductions": [], "effects": [], "attributed": []
+      }]]
+    },
+    {
+      "id": "limit",
+      "steps": [[{
+        "outcome": "obstruction", "reason": "resource-limit",
+        "witness": { "sourceAnchor": "s0", "receivingAnchor": "r0" },
+        "introductions": [], "effects": [], "attributed": []
+      }]]
+    },
+    {
+      "id": "denied",
+      "steps": [[{
+        "outcome": "obstruction", "reason": "missing-authority",
+        "witness": { "sourceAnchor": "s0", "receivingAnchor": "r0" },
+        "introductions": [], "effects": [], "attributed": []
+      }]]
+    },
+    {
+      "id": "duplicate-transport",
+      "steps": [
+        [{
+          "outcome": "accepted", "transportStep": 1, "decisionStep": 1,
+          "witness": { "sourceAnchor": "s0", "receivingAnchor": "r0" },
+          "normalizedAt": { "runtime": "receiver", "worldline": "main", "frontier": "r2" },
+          "introductions": ["first"], "effects": ["main"], "attributed": ["main"]
+        }],
+        [{
+          "outcome": "accepted", "transportStep": 1, "decisionStep": 1,
+          "witness": { "sourceAnchor": "s0", "receivingAnchor": "r0" },
+          "normalizedAt": { "runtime": "receiver", "worldline": "main", "frontier": "r2" },
+          "introductions": [], "effects": [], "attributed": ["main"]
+        }]
+      ]
+    }
+  ]
+}

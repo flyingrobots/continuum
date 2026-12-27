@@ -140,6 +140,8 @@ At minimum, a cross-runtime exchange must be able to name:
 
 Runtime posture may be useful metadata. It does not assign protocol ontology.
 
+Before judging remote claims, apply the [comparable-basis transport invariant](transport.md).
+
 ### 9. Shared Carrier Invariant
 
 If a shared binary carrier or transport envelope exists, both engines must
