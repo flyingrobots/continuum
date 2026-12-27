@@ -1,0 +1,203 @@
+{
+  "version": "continuum.protocol-fixtures/2",
+  "intent": {
+    "kind": "intent",
+    "optic": {
+      "domain": "xyph.quest",
+      "name": "recordComment",
+      "lawpack": {
+        "domain": "xyph",
+        "name": "xyph.quest",
+        "semanticDigest": "sha256:c0b08d4c8199a99a651b452dbb46730db6a7d26f64b62e0b000a55651309829c"
+      }
+    },
+    "site": {
+      "kind": "quest-comment"
+    },
+    "footprint": {
+      "kind": "comment-footprint"
+    },
+    "support": {
+      "kind": "comment-support"
+    },
+    "admission": {
+      "kind": "comment-admission"
+    }
+  },
+  "claims": {
+    "first": {
+      "issuer": {
+        "kind": "client",
+        "id": "client:local"
+      },
+      "localId": "client-act:1",
+      "args": {
+        "questId": "quest:1",
+        "body": "LGTM"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "missing-basis",
+      "family": "occurred-intent",
+      "action": "transport",
+      "sourceBasis": {
+        "runtime": "sender",
+        "worldline": "origin",
+        "frontier": "s1"
+      },
+      "receivingBasis": {
+        "runtime": "receiver",
+        "worldline": "main",
+        "frontier": "r2"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "comparison": {
+        "sourceAnchor": "s0",
+        "receivingAnchor": null,
+        "sourceCommit": "shared",
+        "receivingCommit": null
+      },
+      "maxClaims": 1,
+      "steps": [
+        "first"
+      ]
+    },
+    {
+      "id": "incompatible-basis",
+      "family": "occurred-intent",
+      "action": "transport",
+      "sourceBasis": {
+        "runtime": "sender",
+        "worldline": "origin",
+        "frontier": "s1"
+      },
+      "receivingBasis": {
+        "runtime": "receiver",
+        "worldline": "main",
+        "frontier": "r2"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "comparison": {
+        "sourceAnchor": "s0",
+        "receivingAnchor": "r0",
+        "sourceCommit": "shared",
+        "receivingCommit": "unrelated"
+      },
+      "maxClaims": 1,
+      "steps": [
+        "first"
+      ]
+    },
+    {
+      "id": "limit",
+      "family": "occurred-intent",
+      "action": "transport",
+      "sourceBasis": {
+        "runtime": "sender",
+        "worldline": "origin",
+        "frontier": "s1"
+      },
+      "receivingBasis": {
+        "runtime": "receiver",
+        "worldline": "main",
+        "frontier": "r2"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "comparison": {
+        "sourceAnchor": "s0",
+        "receivingAnchor": "r0",
+        "sourceCommit": "shared",
+        "receivingCommit": "shared"
+      },
+      "maxClaims": 0,
+      "steps": [
+        "first"
+      ]
+    },
+    {
+      "id": "denied",
+      "family": "occurred-intent",
+      "action": "transport",
+      "sourceBasis": {
+        "runtime": "sender",
+        "worldline": "origin",
+        "frontier": "s1"
+      },
+      "receivingBasis": {
+        "runtime": "receiver",
+        "worldline": "main",
+        "frontier": "r2"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "bob",
+        "delegated": false
+      },
+      "comparison": {
+        "sourceAnchor": "s0",
+        "receivingAnchor": "r0",
+        "sourceCommit": "shared",
+        "receivingCommit": "shared"
+      },
+      "maxClaims": 1,
+      "steps": [
+        "first"
+      ]
+    },
+    {
+      "id": "duplicate-transport",
+      "family": "occurred-intent",
+      "action": "transport",
+      "sourceBasis": {
+        "runtime": "sender",
+        "worldline": "origin",
+        "frontier": "s1"
+      },
+      "receivingBasis": {
+        "runtime": "receiver",
+        "worldline": "main",
+        "frontier": "r2"
+      },
+      "target": "main",
+      "authority": {
+        "policy": "author-only",
+        "author": "alice",
+        "sender": "alice",
+        "delegated": false
+      },
+      "comparison": {
+        "sourceAnchor": "s0",
+        "receivingAnchor": "r0",
+        "sourceCommit": "shared",
+        "receivingCommit": "shared"
+      },
+      "maxClaims": 1,
+      "steps": [
+        "first",
+        "first"
+      ]
+    }
+  ]
+}

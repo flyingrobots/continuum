@@ -1,5 +1,5 @@
 # Continuum Runtime Boundary Family
-# Version: 0.1.0
+# Version: 0.2.0
 #
 # Continuum-authored minimum shared runtime-boundary family for:
 # - set-side intent carriage
@@ -282,6 +282,54 @@ type CausalSuffixBundle
   bundleDigest: Hash! @wes_stateField
 }
 
+# Comparable-basis transport precedes admission. The bundle binds both
+# frontiers and the original claims. Anchors name the compared coordinates.
+enum TransportComparison {
+  SHARED_ANCESTRY
+  WITNESSED_CORRESPONDENCE
+}
+
+enum TransportObstructionReason {
+  MISSING_BASIS
+  INCOMPATIBLE_BASIS
+  RESOURCE_LIMIT
+  MISSING_AUTHORITY
+}
+
+union TransportEvidence = TransportedFamily | TransportObstruction
+
+type TransportedFamily
+  @wes_codec(format: "cbor", canonical: true)
+  @wes_registry(id: 146)
+  @wes_version(major: 0, minor: 1)
+{
+  evidenceId: ID! @wes_stateField(key: true)
+  witnessDigest: Hash! @wes_stateField
+  bundleDigest: Hash! @wes_stateField
+  sourceRuntimeId: String! @wes_stateField
+  targetRuntimeId: String! @wes_stateField
+  sourceAnchor: ProvenanceRef! @wes_stateField
+  targetAnchor: ProvenanceRef! @wes_stateField
+  comparison: TransportComparison! @wes_stateField
+  normalizedFamilyDigest: Hash! @wes_stateField
+  transportDigest: Hash! @wes_stateField
+}
+
+type TransportObstruction
+  @wes_codec(format: "cbor", canonical: true)
+  @wes_registry(id: 147)
+  @wes_version(major: 0, minor: 1)
+{
+  evidenceId: ID! @wes_stateField(key: true)
+  witnessDigest: Hash! @wes_stateField
+  bundleDigest: Hash! @wes_stateField
+  sourceRuntimeId: String! @wes_stateField
+  targetRuntimeId: String! @wes_stateField
+  sourceAnchor: ProvenanceRef @wes_stateField
+  targetAnchor: ProvenanceRef @wes_stateField
+  reason: TransportObstructionReason! @wes_stateField
+}
+
 type WitnessedSuffixAdmissionOutcome
   @wes_codec(format: "cbor", canonical: true)
   @wes_registry(id: 141)
@@ -357,6 +405,10 @@ type Query {
   causalSuffixBundles(bundleDigest: Hash, sourceWorldlineId: String): [CausalSuffixBundle!]!
     @wes_op(name: "causalSuffixBundles", readonly: true)
     @wes_footprint(reads: ["CausalSuffixBundle", "WitnessedSuffixShell", "ProvenanceRef"])
+
+  transportEvidence(bundleDigest: Hash!): [TransportEvidence!]!
+    @wes_op(name: "transportEvidence", readonly: true)
+    @wes_footprint(reads: ["TransportedFamily", "TransportObstruction", "ProvenanceRef"])
 
   importOutcomes(bundleDigest: Hash, targetRuntimeId: String): [ImportOutcome!]!
     @wes_op(name: "importOutcomes", readonly: true)

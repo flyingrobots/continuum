@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Defined [comparable-basis transport](docs/invariants/transport.md) in the
+  runtime-boundary family 0.2.0 and added fixtures for refusals and
+  idempotent family introduction (continuum#80).
+
 - Added [versioned protocol fixtures and a report checker](docs/reference/protocol-fixtures.md)
   for occurrence identity, retries, conflicting deliveries, receiving worldlines
   and protected-strand authority (continuum#81).

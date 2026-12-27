@@ -211,7 +211,17 @@ pages:
     path: reference/protocol-fixtures.md
     audiences: [maintainer, agent, stack-maintainer]
     intents: [check-evidence, conform-to-family]
-    related: [observer-api-contract, contract-family-registry, schema-runtime-boundary]
+    related: [observer-api-contract, contract-family-registry, schema-runtime-boundary, comparable-transport]
+
+  - id: comparable-transport
+    title: Comparable-basis transport before import
+    type: invariant
+    capability: contract-families
+    status: current
+    path: invariants/transport.md
+    audiences: [maintainer, agent, stack-maintainer]
+    intents: [check-an-invariant, conform-to-family]
+    related: [invariants-continuum, protocol-fixtures, schema-runtime-boundary]
 
   # --- proposed protocol surface ---
   - id: protocol-profiles
