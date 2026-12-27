@@ -203,6 +203,16 @@ pages:
     consumers: [Echo, git-warp, Wesley, warp-ttd]
     compatibility_status: interop-open
 
+  - id: protocol-fixtures
+    title: Cross-runtime protocol fixtures
+    type: reference
+    capability: contract-families
+    status: current
+    path: reference/protocol-fixtures.md
+    audiences: [maintainer, agent, stack-maintainer]
+    intents: [check-evidence, conform-to-family]
+    related: [observer-api-contract, contract-family-registry, schema-runtime-boundary]
+
   # --- proposed protocol surface ---
   - id: protocol-profiles
     title: Protocol profiles and capability tiers (proposed)
